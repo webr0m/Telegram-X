@@ -123,7 +123,7 @@ public class PageBlockRichText extends PageBlock {
 
   public PageBlockRichText (ViewController<?> context, TdApi.PageBlockThinking thinking, int quoteLevel, @Nullable TdlibUi.UrlOpenParameters openParameters) {
     super(context, thinking, quoteLevel);
-    setText(new TdApi.RichTextPlain("…"), getCaptionProvider(), TextColorSets.InstantView.CAPTION, Text.FLAG_ALIGN_CENTER, openParameters);
+    setText(thinking.text != null ? thinking.text : new TdApi.RichTextPlain(""), getCaptionProvider(), TextColorSets.InstantView.CAPTION, Text.FLAG_ALIGN_CENTER, openParameters);
   }
 
   public PageBlockRichText (ViewController<?> context, TdApi.PageBlockMathematicalExpression expression, int quoteLevel, @Nullable TdlibUi.UrlOpenParameters openParameters) {

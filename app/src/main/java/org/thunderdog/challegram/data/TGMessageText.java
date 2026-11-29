@@ -420,15 +420,25 @@ public class TGMessageText extends TGMessage {
     return super.isSupportedMessageContent(message, messageContent);
   }
 
+  private TdApi.FormattedText getDisplayText (TdApi.MessageContent content) {
+    if (MessageContentSupport.supportsText(content)) {
+      return MessageContentSupport.create(tdlib, msg, content, lastMessageProperties().canBePaid);
+    }
+    return Td.textOrCaption(content);
+  }
+
   @Override
   protected boolean onMessageContentChanged (TdApi.Message message, TdApi.MessageContent oldContent, TdApi.MessageContent newContent, boolean isBottomMessage) {
     TdApi.MessageText oldMessageText = Td.isText(oldContent) ? (TdApi.MessageText) oldContent : null;
     TdApi.MessageText newMessageText = Td.isText(newContent) ? (TdApi.MessageText) newContent : null;
-    if (!Td.equalsTo(Td.textOrCaption(oldContent), Td.textOrCaption(newContent)) ||
-        !Td.equalsTo(oldMessageText != null ? oldMessageText.linkPreview : null,
-                     newMessageText != null ? newMessageText.linkPreview : null) ||
-        !Td.equalsTo(oldMessageText != null ? oldMessageText.linkPreviewOptions : null,
-                     newMessageText != null ? newMessageText.linkPreviewOptions : null)
+    boolean structured = MessageContentSupport.supportsText(oldContent) || MessageContentSupport.supportsText(newContent);
+    if (structured
+        ? !Td.equalsTo(getDisplayText(oldContent), getDisplayText(newContent))
+        : !Td.equalsTo(Td.textOrCaption(oldContent), Td.textOrCaption(newContent)) ||
+          !Td.equalsTo(oldMessageText != null ? oldMessageText.linkPreview : null,
+                       newMessageText != null ? newMessageText.linkPreview : null) ||
+          !Td.equalsTo(oldMessageText != null ? oldMessageText.linkPreviewOptions : null,
+                       newMessageText != null ? newMessageText.linkPreviewOptions : null)
     ) {
       updateMessageContent(msg, newContent, isBottomMessage);
       return true;
@@ -439,7 +449,9 @@ public class TGMessageText extends TGMessage {
   @Override
   protected boolean updateMessageContent (TdApi.Message message, TdApi.MessageContent newContent, boolean isBottomMessage) {
     this.msg.content = newContent;
-    TdApi.MessageText newText = Td.isText(newContent) ? (TdApi.MessageText) newContent : new TdApi.MessageText(Td.textOrCaption(newContent), null, null);
+    TdApi.MessageText newText = Td.isText(newContent)
+      ? (TdApi.MessageText) newContent
+      : new TdApi.MessageText(getDisplayText(newContent), null, null);
     this.currentMessageText = newText;
     if (!isBeingEdited()) {
       boolean textChanged = setText(newText.text, false);

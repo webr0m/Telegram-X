@@ -402,7 +402,16 @@ final class MessageContentSupport {
           builder.newLine();
         }
       } else if (block instanceof TdApi.PageBlockRelatedArticles articles) {
+        if (articles.header != null) {
+          appendRich(articles.header, builder);
+          builder.newLine();
+        }
+        boolean first = true;
         for (TdApi.PageBlockRelatedArticle article : articles.articles) {
+          if (!first) {
+            builder.newLine();
+          }
+          first = false;
           builder.append(article.title);
           if (article.description != null && !article.description.isEmpty()) {
             builder.newLine().append(article.description);
@@ -442,8 +451,12 @@ final class MessageContentSupport {
         builder.append(post.author);
         appendBlocks(tdlib, post.blocks, builder);
         blockCaption(post.caption, builder);
+      } else if (block instanceof TdApi.PageBlockEmbedded embedded) {
+        blockCaption(embedded.caption, builder);
       } else if (block instanceof TdApi.PageBlockChatLink chatLink) {
         builder.append(chatLink.title);
+      } else if (block instanceof TdApi.PageBlockMap map) {
+        blockCaption(map.caption, builder);
       } else if (block instanceof TdApi.PageBlockCollage collage) {
         appendBlocks(tdlib, collage.blocks, builder);
         blockCaption(collage.caption, builder);
@@ -509,6 +522,10 @@ final class MessageContentSupport {
       appendRich(mention.text, builder);
     } else if (richText instanceof TdApi.RichTextUrl url) {
       appendRich(url.text, builder);
+    } else if (richText instanceof TdApi.RichTextAnchorLink anchor) {
+      appendRich(anchor.text, builder);
+    } else if (richText instanceof TdApi.RichTextReferenceLink reference) {
+      appendRich(reference.text, builder);
     } else if (richText instanceof TdApi.RichTextEmailAddress email) {
       builder.appendRich(email.text);
     } else if (richText instanceof TdApi.RichTextPhoneNumber phone) {
@@ -625,10 +642,11 @@ final class MessageContentSupport {
 
     private Builder appendRich (TdApi.RichText richText, @Nullable TdApi.TextEntityType style) {
       int start = text.length();
+      int entityIndex = entities.size();
       MessageContentSupport.appendRich(richText, this);
       int length = text.length() - start;
       if (style != null && length > 0) {
-        entities.add(new TdApi.TextEntity(start, length, style));
+        entities.add(entityIndex, new TdApi.TextEntity(start, length, style));
       }
       return this;
     }

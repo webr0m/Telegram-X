@@ -747,8 +747,8 @@ public abstract class PageBlock {
         PageBlockMedia collage = new PageBlockMedia(parent, collageRaw, context.quoteLevel());
         if (collage.getCount() > 0) {
           context.process(collage, out);
-          context.processCaption(parent, collageRaw, collageRaw.caption, openParameters, out);
         }
+        context.processCaption(parent, collageRaw, collageRaw.caption, openParameters, out);
         break;
       }
       case TdApi.PageBlockSlideshow.CONSTRUCTOR: {
@@ -756,8 +756,8 @@ public abstract class PageBlock {
         PageBlockMedia slideshow = new PageBlockMedia(parent, slideshowRaw, context.quoteLevel());
         if (slideshow.getCount() > 0) {
           context.process(slideshow, out);
-          context.processCaption(parent, slideshowRaw, slideshowRaw.caption, openParameters, out);
         }
+        context.processCaption(parent, slideshowRaw, slideshowRaw.caption, openParameters, out);
         break;
       }
 
