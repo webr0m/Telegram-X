@@ -2,14 +2,14 @@
 
 ## Estado actual
 - Rama: feature/official-flows
-- Commit de producto de beta.397: `db36af6787f452602328ba05afd640bf4f4afb6b`; el commit de documentación va después sin mover el tag.
-- Último release publicado: beta.397 (prerelease, arm64-v8a y x64); ver sección «Lote publicado beta.397».
-- URL release: https://github.com/webr0m/Telegram-X/releases/tag/beta.397
+- Commit de producto de beta.398: `cdd2ad58b50b23e152c3297af4382fb5f036e03e`; el commit de documentación va después sin mover el tag.
+- Último release publicado: beta.398 (prerelease, arm64-v8a y x64); ver sección «Lote publicado beta.398».
+- URL release: https://github.com/webr0m/Telegram-X/releases/tag/beta.398
 - Canal de actualizaciones: GitHub Releases de `webr0m/Telegram-X`, incluyendo prereleases; la configuración queda en `local.properties` y `BuildConfig`.
-- Trabajo entregado: inventario cerrado de mensajes no compatibles, 109 rutas explícitas de `MessageContent`, resúmenes semánticos con privacidad, pago nativo sólo cuando TDLib lo permite, Instant View 36/36 PageBlocks y 31/31 RichTexts, y `CopyText` inline.
+- Trabajo entregado: inventario cerrado de mensajes no compatibles, 109 rutas explícitas de `MessageContent`, resúmenes semánticos con privacidad, pago nativo sólo cuando TDLib lo permite, Instant View 36/36 PageBlocks y 31/31 RichTexts, `CopyText` inline y regalos firmados de marketplace.
 - Fecha de entrega: 2026-11-29.
-- Revisión posterior a beta.396: las correcciones de actualización de mensajes estructurados, orden preorder de entidades RichText y texto visible perdido ya están publicadas en beta.397.
-- Siguiente trabajo autorizado: integrar y publicar cada mejora del orden recomendado, empezando por regalos firmados de marketplace, encuestas de una opción, cumpleaños cercanos y resistencia del selector inline.
+- Revisiones publicadas: beta.397 corrige mensajes estructurados/RichText/Instant View; beta.398 añade mensaje y visibilidad a regalos de reventa con validación previa al cobro.
+- Siguiente trabajo autorizado: integrar y publicar cada mejora del orden recomendado, empezando por encuestas de una opción, cumpleaños cercanos y resistencia del selector inline.
 - Cambios pendientes locales no relacionados: submódulos app/jni/tgvoip/... y app/thirdparty/androidx-media/..., más gradle/wrapper/gradle-wrapper.jar. No tocarlos.
 
 ## Corrección del actualizador (2026-11-28, publicada en beta.395)
@@ -268,13 +268,29 @@ Notas sobre candidatos:
 
 ## Recomendación para continuar
 
-Prioridad inmediata: continuar el orden de integración autorizado, publicando una beta por mejora cerrada. Empezar por regalos firmados de marketplace, encuestas de una opción, cumpleaños cercanos y tolerancia a fallos del selector inline; después calendario, fact checks, bienvenidas, repetición, efectos y passkeys.
+Prioridad inmediata: continuar el orden de integración autorizado, publicando una beta por mejora cerrada. Empezar por encuestas de una opción, cumpleaños cercanos y tolerancia a fallos del selector inline; después calendario, fact checks, bienvenidas, repetición, efectos y passkeys.
 
-1. Regalo firmado: reutilizar el compositor y selector público/privado existentes, validar `giftTextLengthMax` y la restricción de mensajes de pago antes de `SendResoldGift`.
-2. Encuesta: admitir una opción no vacía en encuestas normales y quizzes, manteniendo la selección de respuesta correcta y el límite del servidor.
-3. Cumpleaños: exponer `closeBirthdayUsers` en una superficie accesible y ofrecer `HideContactCloseBirthdays` sin filtrar datos innecesarios.
-4. Selector inline: aislar errores por bot y conservar resultados parciales.
-5. Mantener pendientes las pruebas TalkBack y la instalación automática completa; las comprobaciones estáticas y el smoke de arranque no las sustituyen.
+1. Encuesta: admitir una opción no vacía en encuestas normales y quizzes, manteniendo la selección de respuesta correcta y el límite del servidor.
+2. Cumpleaños: crear un controlador accesible desde `PeopleController`, suscrito a `closeBirthdayUsers`; null significa desconocido, no vacío. Refrescar al recibir `UpdateContactCloseBirthdays` y `UpdateUser`, abrir chats privados y enviar `HideContactCloseBirthdays` esperando la actualización autoritativa. Reutilizar `UserView`, `Lang.getBirthdate` y un estado vacío propio; la acción debe indicar que oculta durante 24 horas.
+3. Selector inline: aislar errores por bot y conservar resultados parciales.
+4. Mantener pendientes las pruebas TalkBack y la instalación automática completa; las comprobaciones estáticas y el smoke de arranque no las sustituyen.
+
+## Lote publicado beta.398 (2026-11-29)
+
+- Añade mensaje opcional y selector público/privado a la compra directa de regalos coleccionables en reventa; reutiliza el compositor y los strings de `StarsGiftsController`.
+- `StarsCollectibleController.java` revalida regalo, vendedor, precio, cuenta y `GetUserFullInfo` del destinatario antes de `SendResoldGift`. Respeta `giftTextLengthMax` por puntos de código y no cobra si falla la validación.
+- Regla de mensajes pagados: texto vacío siempre permitido; sin cargo por mensajes, texto permitido; en Stars, el precio del regalo debe ser mayor o igual al precio del mensaje; en TON no se compara de forma insegura y el texto debe estar vacío si el destinatario cobra.
+- Commit de producto: `cdd2ad58b50b23e152c3297af4382fb5f036e03e`; 1 fichero, 58 inserciones y 6 eliminaciones. Empujado a `origin/feature/official-flows`.
+- Tag anotado `beta.398`: objeto `812232d3f8c961e7d8f204f23d6c14ceb9c6007f`, peeled target `cdd2ad58b50b23e152c3297af4382fb5f036e03e`. La documentación va en un commit posterior sin moverlo.
+- Release: <https://github.com/webr0m/Telegram-X/releases/tag/beta.398> (prerelease), publicada el `2026-11-29T21:47:28Z`.
+- Regresiones: `D:/Descargas/tgx update/tgx-signed-resale-gifts-regressions.py`, 11 aserciones de restricción de pago/puntos de código más orden y guardas del flujo; registro `D:/Descargas/tgx update/verify-beta-398-signed-gifts.log`.
+- Compilación ARM64: `BUILD SUCCESSFUL in 48s`; x64: `BUILD SUCCESSFUL in 41s`; cinco sabores: `BUILD SUCCESSFUL in 57s`. Registros `D:/Descargas/tgx update/build-beta-398-*.log`.
+- APK ARM64: 99.881.319 bytes; SHA-256 `72c4ada6eaa4313b0166e7ba71ee18e8641a81de07035d00e163cbabbcfa6dcf`.
+- APK x64: 107.034.446 bytes; SHA-256 `cf6968c39d2200c590633f0595d66dc44eee90e07c68d94f2d2c79848253096b`.
+- Ambos APK: paquete `org.example.tgx`, `versionCode=1834000`, minSdk 33, target SDK 37, ABI correcto, alineación y firma V2 válidas, 41.038 clases DEX y certificado debug `6e9530ff0d13b296292dad593eb82770c5bc25147a05e6bb32a7afca36adf15f`. Dos assets remotos `uploaded`, con tamaños y digests cotejados.
+- AVD `wrgram-test`: instalación `Success`, PID 4614 estable durante 15 segundos, `MainActivity` reanudada, `AuthorizationStateReady`, cero excepciones fatales y cero entradas nuevas de crash. Sin capturas ni interacción con chats. No se hizo una compra real con fondos.
+- Selección real del actualizador beta.397→beta.398: 9/9 invariantes; registro `D:/Descargas/tgx update/verify-beta-398-update-selection.log`.
+- Los dos submódulos ajenos y `gradle/wrapper/gradle-wrapper.jar` quedaron fuera del commit y no se restauraron ni limpiaron. Los APK siguen siendo assets de release, no historial Git.
 
 ## Lote publicado beta.397 (2026-11-29)
 
