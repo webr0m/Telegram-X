@@ -224,7 +224,7 @@ public final class StarsCollectibleController extends RecyclerViewController<Voi
     if (id == R.id.btn_giftMarketRefresh) {
       load();
     } else if (gift != null && (id == R.id.btn_tgxGiftBuyStars || id == R.id.btn_tgxGiftBuyTon)) {
-      confirmPurchase(gift, id == R.id.btn_tgxGiftBuyTon);
+      composePurchase(gift, id == R.id.btn_tgxGiftBuyTon);
     } else if (gift != null && id == R.id.btn_tgxGiftMakeOffer) {
       chooseCurrency(gift);
     } else if (fragment != null && id == R.id.btn_tgxGiftFragment) {
@@ -240,14 +240,51 @@ public final class StarsCollectibleController extends RecyclerViewController<Voi
     }
   }
 
-  private void confirmPurchase (TdApi.UpgradedGift expected, boolean ton) {
+  private void composePurchase (TdApi.UpgradedGift expected, boolean ton) {
+    openInputAlert(Lang.getString(R.string.TgxStarsGiftMessage), Lang.getString(R.string.TgxStarsGiftMessage),
+      R.string.Continue, R.string.Cancel, null, (input, value) -> {
+        if (value.codePointCount(0, value.length()) > tdlib.options().giftTextLengthMax) {
+          UI.showToast(R.string.TgxStarsGiftMessageLimit, Toast.LENGTH_SHORT);
+          return false;
+        }
+        tdlib.ui().post(() -> {
+          if (current()) {
+            choosePurchasePrivacy(expected, ton, value);
+          }
+        });
+        return true;
+      }, true);
+  }
+
+  private void choosePurchasePrivacy (TdApi.UpgradedGift expected, boolean ton, String message) {
+    showOptions(new int[] {R.id.btn_starsGiftPublic, R.id.btn_starsGiftPrivate, R.id.btn_cancel},
+      new String[] {Lang.getString(R.string.TgxStarsGiftPublic), Lang.getString(R.string.TgxStarsGiftPrivate),
+        Lang.getString(R.string.Cancel)}, (view, id) -> {
+        if (id == R.id.btn_starsGiftPublic || id == R.id.btn_starsGiftPrivate) {
+          confirmPurchase(expected, ton, message, id == R.id.btn_starsGiftPrivate);
+        }
+        return true;
+      });
+  }
+
+  static boolean allowsResaleGiftText (boolean ton, long amount, long paidMessageStarCount, String message) {
+    if (message.isEmpty() || paidMessageStarCount <= 0) {
+      return true;
+    }
+    // TON prices cannot be compared safely with the Star-denominated paid-message price.
+    return !ton && amount >= paidMessageStarCount;
+  }
+
+  private void confirmPurchase (TdApi.UpgradedGift expected, boolean ton, String message, boolean privateGift) {
     long amount = ton ? tonPrice(expected) : StarsGiftMarketController.starPrice(expected);
     if (amount <= 0 || recipient <= 0) {
       return;
     }
     TdApi.GiftResalePrice price = price(ton, amount);
-    showConfirm(Lang.getString(R.string.TgxStarsBuyCollectibleConfirm, title(expected), formatPrice(price),
-      tdlib.cache().userName(recipient)), Lang.getString(R.string.TgxStarsBuyResale), () -> {
+    CharSequence confirmation = Lang.getString(R.string.TgxStarsBuyCollectibleConfirm, title(expected), formatPrice(price),
+      tdlib.cache().userName(recipient)) + "\n\n" +
+      Lang.getString(privateGift ? R.string.TgxStarsGiftPrivate : R.string.TgxStarsGiftPublic);
+    showConfirm(confirmation, Lang.getString(R.string.TgxStarsBuyResale), () -> {
       if (!begin()) {
         return;
       }
@@ -257,8 +294,23 @@ public final class StarsCollectibleController extends RecyclerViewController<Voi
           finish(error, false);
           return;
         }
-        tdlib.send(new TdApi.SendResoldGift(name, new TdApi.MessageSenderUser(recipient), price, null, false),
-          (result, purchaseError) -> runOnUiThreadOptional(() -> finish(purchaseError, result instanceof TdApi.GiftResaleResultOk)));
+        tdlib.send(new TdApi.GetUserFullInfo(recipient), (fullInfo, recipientError) -> runOnUiThreadOptional(() -> {
+          if (!current() || recipientError != null) {
+            finish(recipientError, false);
+          } else if (!allowsResaleGiftText(ton, amount, fullInfo.outgoingPaidMessageStarCount, message)) {
+            busy = false;
+            UI.showToast(R.string.TgxStarsGiftPaidRecipient, Toast.LENGTH_LONG);
+            render();
+          } else if (message.codePointCount(0, message.length()) > tdlib.options().giftTextLengthMax) {
+            busy = false;
+            UI.showToast(R.string.TgxStarsGiftMessageLimit, Toast.LENGTH_SHORT);
+            render();
+          } else {
+            TdApi.FormattedText text = new TdApi.FormattedText(message, new TdApi.TextEntity[0]);
+            tdlib.send(new TdApi.SendResoldGift(name, new TdApi.MessageSenderUser(recipient), price, text, privateGift),
+              (result, purchaseError) -> runOnUiThreadOptional(() -> finish(purchaseError, result instanceof TdApi.GiftResaleResultOk)));
+          }
+        }));
       }));
     });
   }
