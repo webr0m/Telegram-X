@@ -2,13 +2,71 @@
 
 ## Estado actual
 - Rama: feature/official-flows
-- Código de beta.394: db6decdebd514e4779e722a38d5a04471a930d33; el commit de documentación va después sin mover el tag.
-- Último release publicado: beta.394 (prerelease, arm64-v8a y x64); ver sección «Lote publicado beta.394».
-- URL release: https://github.com/webr0m/Telegram-X/releases/tag/beta.394
+- Commit de producto de beta.395: `3acb701a5d4d3c1575b76df47cc750b8712569a2`; el commit de documentación va después sin mover el tag.
+- Último release publicado: beta.395 (prerelease, arm64-v8a y x64); ver sección «Lote publicado beta.395».
+- URL release: https://github.com/webr0m/Telegram-X/releases/tag/beta.395
 - Canal de actualizaciones: GitHub Releases de `webr0m/Telegram-X`, incluyendo prereleases; la configuración queda en `local.properties` y `BuildConfig`.
-- Trabajo local posterior: ninguno; los ocho lotes de accesibilidad `CameraControlButton`, `HeaderButton`, `RelativeSessionLayout`, `MenuMoreWrap`, `GiftHeaderView`, `MiniAppController`, `ShareController` y `ToggleHeaderView2` están incluidos en beta.394.
-- Fecha de trabajo: 2026-11-28
+- Trabajo entregado: corrección del comparador del actualizador GitHub, cuatro superficies visuales decorativas, `PageBlockFile`/`CustomResultView`, `SwirlView` y el botón de emoji del compositor, commiteados, pusheados y publicados en beta.395.
+- Fecha de entrega: 2026-11-29.
 - Cambios pendientes locales no relacionados: submódulos app/jni/tgvoip/... y app/thirdparty/androidx-media/..., más gradle/wrapper/gradle-wrapper.jar. No tocarlos.
+
+## Corrección del actualizador (2026-11-28, publicada en beta.395)
+
+- Causa raíz: `GitHubUpdateClient.Version.isNewerThan` construía `current` con el candidato y `candidate` con la versión instalada. Por eso beta.394 nunca superaba beta.393 y la app respondía que no había actualizaciones.
+- Corrección: `app/src/main/java/org/thunderdog/challegram/util/GitHubUpdateClient.java:543-552` compara ahora el candidato contra la versión actual; una estable sigue superando a una beta con la misma base.
+- Regresión reproducida antes del cambio y aprobada después: `D:/Descargas/tgx update/check-github-update-version.py`, 9/9 invariantes de orden numérico, beta y base.
+- Selección real contra la API de GitHub: `D:/Descargas/tgx update/check-github-update-selection.py`, 8/8 invariantes; beta.393 selecciona beta.394 para ARM64 y x64, rechaza ABI ausente y elige la versión más nueva aunque la API llegue en orden inverso.
+- Compilación de `latest`, `lollipop`, `marshmallow`, `nop` y `qrs`: `BUILD SUCCESSFUL in 1m 30s`, 470 tareas (21 ejecutadas, 449 actualizadas); registro `D:/Descargas/tgx update/build-github-updater-comparator-fix.log`.
+- APK ARM64 publicado: `D:/Descargas/tgx update/tgx-beta-1834-395-release/TGX-Example-0.29.2.1834-beta.395-arm64-v8a-debug.apk`; 99.790.379 bytes; SHA-256 `d98b334412065af0160b0dd27e43b52455604cab4d9900325b9ad8972aa00d3b`.
+- APK x64 publicado: `D:/Descargas/tgx update/tgx-beta-1834-395-release/TGX-Example-0.29.2.1834-beta.395-x64-debug.apk`; 106.943.502 bytes; SHA-256 `3227dc5bd2368201aca3512fb6f0286bdd9fbb28c2f32574b9d652a93ab9b67b`.
+- Ambos APK: `org.example.tgx`, `versionName` beta.395, `versionCode=1834000`, minSdk 33, target SDK 37, ABI correcto y firma V2 válida con el certificado debug `6e9530ff0d13b296292dad593eb82770c5bc25147a05e6bb32a7afca36adf15f`.
+- Incluida en el commit de producto `3acb701a5d4d3c1575b76df47cc750b8712569a2`, el tag anotado `beta.395` y el prerelease publicado. Quien tenga beta.393 o beta.394 con el comparador roto debe instalar beta.395 manualmente antes de probar el siguiente ciclo automático.
+- Validación preliminar en el AVD `wrgram-test` con GPU del host: la x64 beta.395 instalada persistió; `am start -W` devolvió `Status: ok`, `LaunchState: WARM` y `TotalTime: 1882`; PID 1723, `MainActivity` en primer plano, `AuthorizationStateReady` y sin crashes ni errores del actualizador en el búfer filtrado. No se hicieron capturas ni interacciones con la lista de chats.
+- El ciclo automático completo sigue pendiente: beta.395 es la release publicada más nueva; hace falta una release posterior para probar detección, descarga e instalación desde beta.395.
+
+## Lote — superficies visuales decorativas (2026-11-28, publicado en beta.395)
+
+- Selección tras reevaluar la shortlist: `PlaybackSpeedLayout` y `CameraButton` quedan diferidos por requerir acciones/estados de gestos; `PageBlockFile` era el siguiente hueco semántico, con un binding acotado en `CustomResultView`.
+- `LickView`, `CustomTextureView`, `CameraTextureView` e `ImageReceiverView` son hojas puramente visuales. Sus constructores usan ahora `View.IMPORTANT_FOR_ACCESSIBILITY_NO`: `widget/LickView.java:16`, `texture/CustomTextureView.java:35`, `ui/camera/CameraTextureView.java:31` y `widget/ImageReceiverView.java:35`.
+- Seis inserciones y cero eliminaciones en producto; sólo dos imports de `View` y cuatro llamadas. Sin strings, hijos, descripciones, listeners, acciones ni cambios de pintado, medida, ratio, alpha, overlays o ciclo de vida. No se usa `NO_HIDE_DESCENDANTS`.
+- Auditoría estática de preservación: 29/29 invariantes; fuentes comparadas con `HEAD`, marker único e inmediato después de `super`, hojas sin `addView`, sin interacción/descripciones y diff exacto.
+- Compilación de `latest`, `lollipop`, `marshmallow`, `nop` y `qrs` con JDK 25: `BUILD SUCCESSFUL in 1m 15s`, 459 tareas (16 ejecutadas, 1 desde caché, 442 actualizadas); registro `D:/Descargas/tgx update/build-decorative-surfaces-a11y.log`.
+- `git diff --check` limpio; submódulos y wrapper conservan sus cambios previos ajenos. Este lote quedó incluido en beta.395.
+- TalkBack pendiente en introducción, preview de cámara, vídeo circular principal/PiP y consumidores de `LickView`: comprobar que no queden nodos vacíos o duplicados sin ocultar controles hijos.
+
+## Lote — PageBlockFile/CustomResultView (2026-11-28, publicado en beta.395)
+
+- `SettingsAdapter.java:1490` conserva ahora el wrapper `PageBlockFile` y llama a `CustomResultView.setPageBlockFile`; el camino directo para `InlineResult` y `null` sigue usando `setInlineResult`, eliminando cualquier metadato de bloque al reciclar la vista.
+- `PageBlockFile.java:69` construye una etiqueta localizada con título y subtítulo disponibles, tipo `Audio`/`Voice` y acción `Play`/`Pause`. En notas de voz se omite el título genérico `Audio` para evitar «Voice, Audio»; un título significativo se conserva. No se usan strings nuevos.
+- `InlineResultCommon.java:278` expone el subtítulo mutable de forma segura para voz y `InlineResultCommon.java:282` consulta el estado real de `FileProgressComponent`; no se usa `getTrackSubtitle()` en voz porque su campo `audio` es nulo.
+- `FileProgressComponent.java:121` añade un listener opcional de reproducción, nulo por defecto, y `FileProgressComponent.java:371` expone `isPlaying()`. `InlineResultCommon.java:286` sólo activa el listener y los anuncios para resultados procedentes de `PageBlockFile`.
+- Los cambios de descripción y de reproducción emiten `TYPE_WINDOW_CONTENT_CHANGED` únicamente cuando cambia el texto/estado y sólo hacia las vistas adjuntas del resultado. `CustomResultView.java:66` añade el índice de selección a la etiqueta sin sustituir los metadatos y mantiene `checkable`/`checked`.
+- La activación accesible conserva la ruta nativa `CustomResultView` → `InstantViewController.onClick` → `PageBlockFile.onClick` → `TGPlayerController.playPauseMessage`. No se añadieron acciones, ocultamientos ni overrides de clic.
+- Auditoría reproducible: `D:/Descargas/tgx update/audit-page-block-file-a11y.py`, 58/58 invariantes; compara métodos preservados con `HEAD`, comprueba reciclaje, alcance de eventos, listener opcional y rutas de activación. Los métodos reales de etiqueta compilan en un arnés JVM aislado y superan seis casos: audio play/pause, subtítulo vacío, voz con título genérico/real y localización.
+- Compilación de `latest`, `lollipop`, `marshmallow`, `nop` y `qrs` con JDK 25: `BUILD SUCCESSFUL in 58s`, 459 tareas (16 ejecutadas, 443 actualizadas); registro `D:/Descargas/tgx update/build-page-block-file-a11y.log`. Auditoría en `D:/Descargas/tgx update/audit-page-block-file-a11y.log`.
+- `git diff --check` limpio; cinco ficheros de producto, 97 inserciones y 4 eliminaciones. Submódulos y wrapper conservan sus cambios previos ajenos. Este lote quedó incluido en beta.395.
+- TalkBack pendiente en una Instant View con audio y nota de voz: anuncio inicial, transición Play/Pause, subtítulo de descarga, índice de selección y reciclaje a un resultado inline genérico. No se hicieron capturas ni interacciones con la lista de chats.
+
+## Lote — SwirlView (2026-11-28, publicado en beta.395)
+
+- El mapeo confirmó dos instancias reales, ambas en `PasscodeController`: el acceso secundario a biometría y el icono principal del modo biométrico. `OFF` sólo oculta el drawable y `ON` sólo muestra la huella; ninguno significa «desactivado» ni «autenticado», y `ERROR` también puede representar cancelación. Por eso `OFF`/`ON` conservan la etiqueta existente `passcode_biometrics` sin estado adicional ni anuncios de transición.
+- `app/src/main/java/org/thunderdog/challegram/widget/SwirlView.java:49` expone el mensaje exacto sólo al enfocar en `ERROR`: `stateDescription` en API 30+ y descripción consolidada con la acción en versiones anteriores. `SwirlView.java:78` recibe y guarda el `CharSequence` del consumidor; `SwirlView.java:132` lo borra al salir de `ERROR`. No se usa `BiometricsError` como error genérico, no se modifica el `contentDescription` de la vista y no se añaden live regions ni eventos automáticos.
+- `app/src/main/java/org/thunderdog/challegram/ui/PasscodeController.java:1266` hace un único `announceForAccessibility(error)` en la rama de tooltip, que es sólo visual para accesibilidad. La rama de toast conserva su salida estándar sin duplicar el anuncio. `PasscodeController.java:1276` y `PasscodeController.java:1279` pasan el mensaje y `isFatal` a ambas instancias; el clic nativo, la selección excluyente tooltip/toast y la máquina de estados se preservan.
+- Auditoría reproducible: `D:/Descargas/tgx update/audit-swirl-view-a11y.py`, 43/43 invariantes en `D:/Descargas/tgx update/audit-swirl-view-a11y.log`. Compara el diff completo normalizado con `HEAD`, verifica que el nodo delega primero en `ImageView`, que no hay anuncios desde el widget y que sólo cambia la rama accesible del tooltip. Dos arneses JVM con los métodos reales superan ocho casos de nodo accesible y 19 de estado, incluidos restauración no fatal, error fatal, mensaje repetido, limpieza, retardo y drawables.
+- Compilación de `latest`, `lollipop`, `marshmallow`, `nop` y `qrs` con JDK 25: `BUILD SUCCESSFUL in 34s`, 459 tareas (16 ejecutadas, 443 actualizadas); registro `D:/Descargas/tgx update/build-swirl-view-a11y.log`.
+- `git diff --check` limpio; dos ficheros de producto, 23 inserciones y 3 eliminaciones. Submódulos y wrapper conservan sus cambios previos ajenos. Este lote quedó incluido en beta.395.
+- TalkBack pendiente en bloqueo por PIN y modo biométrico: foco en `OFF`/`ON`, error no fatal y restauración, error fatal, anuncio único con tooltip, ruta de toast sin duplicado y mensaje exacto al volver a enfocar. El fallback API anterior a 30 queda cubierto por arnés, no por dispositivo. No se hicieron capturas ni interacciones con la lista de chats.
+
+## Lote — botón de emoji del chat (2026-11-29, publicado en beta.395)
+
+- `MessagesController.java:1168` crea el botón con una descripción accesible desde el primer momento. `MessagesController.java:14890` centraliza icono y nombre en `setEmojiButtonIcon`, reutilizando exactamente el patrón ya publicado de `ShareController`.
+- La acción accesible refleja el estado real: cerrado sin selección → «Open emoji keyboard»; cerrado con selección o formato → «Open text formatting»; abierto mostrando el teclado → «Show keyboard»; abierto mostrando emoji → «Close emoji keyboard». Se reutilizan los cuatro recursos localizados existentes y no se añaden strings.
+- Las seis escrituras del icono pasan por el helper: creación, las dos ramas de apertura, cierre forzado, cierre normal y cambio de selección. `MessagesController.java:10957` conserva `toggleEmojiKeyboard`, `MessagesController.java:1171` el listener nativo y la rama de clic `R.id.msg_emoji` sigue llamando al mismo método.
+- El icono se aplica siempre; `TYPE_WINDOW_CONTENT_CHANGED` se emite sólo si cambia la descripción. No se añaden `announceForAccessibility`, live regions, acciones, ocultamientos ni cambios de visibilidad, teclado, gestos o layout.
+- Auditoría reproducible: `D:/Descargas/tgx update/audit-emoji-button-a11y.py`, 38/38 invariantes en `D:/Descargas/tgx update/audit-emoji-button-a11y.log`. El diff completo normalizado vuelve a `HEAD`; los métodos de apertura/cierre/selección se comparan con la base y un arnés JVM con los métodos reales supera 33 casos de estado, icono, descripción y eventos.
+- Compilación de `latest`, `lollipop`, `marshmallow`, `nop` y `qrs` con JDK 25: `BUILD SUCCESSFUL in 2m`, 470 tareas (16 ejecutadas, 454 actualizadas); registro `D:/Descargas/tgx update/build-emoji-button-a11y.log`.
+- `git diff --check` limpio; un fichero de producto, 24 inserciones y 6 eliminaciones. Submódulos y wrapper conservan sus cambios previos ajenos. Este lote quedó incluido en beta.395.
+- TalkBack pendiente en el compositor: nombre inicial, selección de texto que cambia a formato, apertura de emoji/teclado, cierre con y sin selección y ausencia de anuncios repetidos al conservar la misma acción. No se hicieron capturas ni interacciones con la lista de chats.
 
 ## Objetivo original
 Implementar integraciones faltantes de Telegram X frente a Telegram oficial, subirlas a GitHub y generar releases. Luego se eligió Accesibilidad/TalkBack como integración grande y se avanzó en lotes pequeños, compilando, commiteando, pusheando y publicando release por cada lote.
@@ -33,7 +91,7 @@ Regla de continuación: no crear commits, pushes, tags ni releases sin autorizac
    - Releases: beta.311, beta.312
 
 ## Accesibilidad/TalkBack completada
-Se realizaron 81 commits con prefijo feat(a11y). beta.392, beta.393 y beta.394 están commiteados, pusheados y publicados con ambos ABI; beta.393 añadió el actualizador automático desde GitHub Releases. Patrón usado por lote:
+Se realizaron 81 commits con prefijo feat(a11y). beta.392, beta.393, beta.394 y beta.395 están commiteados, pusheados y publicados con ambos ABI; beta.393 añadió el actualizador automático desde GitHub Releases y beta.395 corrigió su comparador. Patrón usado por lote:
 1. Editar una o pocas vistas.
 2. Compilar:
    ``powershell
@@ -185,7 +243,7 @@ El escaneo amplio anterior encontró 113 archivos custom con extends View/ViewGr
 - app\src\main\java\org\thunderdog\challegram\ui\camera\CameraTextureView.java (92 lines)
 - app\src\main\java\org\thunderdog\challegram\widget\KeyboardFrameLayoutContent.java (100 lines)
 - app\src\main\java\org\thunderdog\challegram\widget\EmbeddableStickerView.java (109 lines)
-- app\src\main\java\org\thunderdog\challegram\widget\SwirlView.java (117 lines)
+- app\src\main\java\org\thunderdog\challegram\widget\SwirlView.java (135 lines)
 - app\src\main\java\org\thunderdog\challegram\widget\GiftHeaderView.java (123 lines)
 
 Notas sobre candidatos:
@@ -195,9 +253,12 @@ Notas sobre candidatos:
 - Las filas ricas de `MenuMoreWrap` ya exponen una etiqueta consolidada y el estado de sus checkboxes; su clase base sólo gestiona tamaño y animación y no conviene modificarla globalmente.
 - `GiftHeaderView` ya expone su cabecera y descripción en un único nodo accesible, reutilizando el `FormattedText` que pinta y sin anunciar el markdown crudo.
 - `MiniAppController` ya oculta de accesibilidad sólo el `MiniAppViewport` host duplicado; conserva el handle «Expand», el `WebView`, sus descendientes y las cuatro vías de expansión.
-- `ShareController` ya etiqueta el envío y sincroniza el icono de emoji/formato con la acción accesible real: abrir emoji, abrir formato, cerrar emoji o mostrar el teclado.
+- `ShareController` ya etiqueta el envío y sincroniza el icono de emoji/formato con la acción accesible real: abrir emoji, abrir formato, cerrar emoji o mostrar el teclado. `MessagesController` aplica ahora el mismo contrato al botón del compositor, incluidos los cambios por selección de texto.
 - `ToggleHeaderView2` ya consolida título y subtítulo dibujados con `Canvas`; cubre el filtro global de chats y la cabecera de traducción.
 - `HeaderView` restaura la importancia de accesibilidad exacta del menú de vista previa al promoverlo, evitando que sus acciones desaparezcan de TalkBack.
+- `LickView`, `CustomTextureView`, `CameraTextureView` e `ImageReceiverView` ya están marcadas como decorativas en el lote publicado de beta.395; son hojas sin contenido ni acciones propias.
+- `PlaybackSpeedLayout` y `CameraButton` requieren un lote específico de acciones y estados; no se resuelven con una etiqueta genérica. `PageBlockFile`/`CustomResultView` ya cubre título/subtítulo/tipo/play-pause con un binding acotado y anuncios sólo ante cambios reales.
+- `SwirlView` conserva la acción y etiqueta de desbloqueo biométrico; en `ERROR` expone al enfocar el mensaje exacto del consumidor y `PasscodeController` anuncia una sola vez la rama de tooltip inaccesible. `OFF`/`ON` no añaden estados ni anuncios para no duplicar el prompt o sugerir autenticación.
 
 ## Bloqueos / decisiones
 - No tocar submódulos ni gradle-wrapper.jar.
@@ -205,12 +266,32 @@ Notas sobre candidatos:
 
 ## Recomendación para continuar
 
-1. Verificar en dispositivo los ocho lotes publicados en beta.394 (`CameraControlButton`, `HeaderButton`, `RelativeSessionLayout`, `MenuMoreWrap`, `GiftHeaderView`, `MiniAppController`, `ShareController` y `ToggleHeaderView2`) cuando haya un transporte ADB utilizable.
+1. Verificar con TalkBack los ocho lotes publicados en beta.394 (`CameraControlButton`, `HeaderButton`, `RelativeSessionLayout`, `MenuMoreWrap`, `GiftHeaderView`, `MiniAppController`, `ShareController` y `ToggleHeaderView2`); el AVD ya permite transporte ADB, pero esas pruebas funcionales siguen pendientes.
 2. `CameraControlButton` quedó publicado en beta.394: etiquetas de cámara y flash, actualización durante el giro y wrapper accesible único para vídeo circular. Falta probarlo en dispositivo.
 3. `HeaderButton`, `RelativeSessionLayout`, `MenuMoreWrap`, `GiftHeaderView`, `MiniAppController`, `ShareController` y `ToggleHeaderView2` también están publicados en beta.394; los ocho lotes requieren prueba en dispositivo.
-4. Comprobar la primera actualización automática real desde beta.393 a beta.394 cuando haya un transporte ADB utilizable.
-5. Si se quiere otra integración grande, definir cuál (notificaciones, widgets, CarPlay/Android Auto, etc.) antes de implementar.
-6. Para continuar con accesibilidad, reevaluar la shortlist de candidatos contra el árbol vivo antes de elegir el siguiente lote.
+4. Validar con TalkBack los lotes de beta.395: cuatro superficies decorativas, `PageBlockFile`/`CustomResultView`, `SwirlView` y botón de emoji del compositor.
+5. La actualización beta.393→beta.394 fallaba por un comparador invertido, ya corregido y publicado en beta.395. Instalar beta.395 manualmente si hace falta y comprobar después una actualización automática real beta.395→release posterior.
+6. Si se quiere otra integración grande, definir cuál (notificaciones, widgets, CarPlay/Android Auto, etc.) antes de implementar.
+7. Para continuar con accesibilidad, reevaluar la shortlist tras el botón de emoji del chat. Su semántica dinámica ya está publicada en beta.395; falta validarla con TalkBack. Mantener diferidos `PlaybackSpeedLayout` y `CameraButton` hasta diseñar acciones de gestos.
+
+## Lote publicado beta.395 (2026-11-29)
+
+- Reúne la corrección del comparador del actualizador y cuatro lotes de accesibilidad: cuatro superficies decorativas, `PageBlockFile`/`CustomResultView`, `SwirlView` y el botón de emoji del compositor.
+- Commit de producto: `3acb701a5d4d3c1575b76df47cc750b8712569a2`; 13 ficheros de producto, 154 inserciones y 17 eliminaciones. Empujado a `origin/feature/official-flows`.
+- Tag anotado `beta.395`: objeto `47a3b180d6558eb58e8bdc2bbab79a8ceac5f19a`, apunta al commit de producto. La documentación va en un commit posterior sin moverlo.
+- Release: <https://github.com/webr0m/Telegram-X/releases/tag/beta.395> (prerelease), publicada el `2026-11-29T17:32:48Z`.
+- Auditorías reproducibles sobre el árbol acumulado anterior al commit: actualizador 9/9 y selección 8/8, decorativas 29/29, `PageBlockFile` 58/58, `SwirlView` 43/43 y emoji 38/38; total 185/185.
+- Compilación conjunta de `latest`, `lollipop`, `marshmallow`, `nop` y `qrs` sobre el árbol de release: `BUILD SUCCESSFUL in 18s`, 470 tareas (6 ejecutadas, 3 desde caché, 461 actualizadas); `D:/Descargas/tgx update/build-beta-395-five-flavors.log`.
+- Build ARM64: `BUILD SUCCESSFUL in 1m 32s`, 215 tareas; `D:/Descargas/tgx update/build-beta-395-arm64.log`.
+- APK ARM64: `TGX-Example-0.29.2.1834-beta.395-arm64-v8a-debug.apk`; 99.790.379 bytes; SHA-256 `d98b334412065af0160b0dd27e43b52455604cab4d9900325b9ad8972aa00d3b`.
+- Build x64: `BUILD SUCCESSFUL in 46s`, 215 tareas; `D:/Descargas/tgx update/build-beta-395-x64.log`.
+- APK x64: `TGX-Example-0.29.2.1834-beta.395-x64-debug.apk`; 106.943.502 bytes; SHA-256 `3227dc5bd2368201aca3512fb6f0286bdd9fbb28c2f32574b9d652a93ab9b67b`.
+- Ambos APK: paquete `org.example.tgx`, `versionCode=1834000`, minSdk 33, target SDK 37, ABI correcto, `zipalign -c -p 4` válido y firma V2 con el certificado debug `6e9530ff0d13b296292dad593eb82770c5bc25147a05e6bb32a7afca36adf15f`. Tamaños y SHA-256 remotos cotejados; assets `uploaded`.
+- AVD `wrgram-test`, x86_64 con GPU del host: instalación `Success`; arranque en frío `Status: ok`, `TotalTime: 2605`, `WaitTime: 2609`; PID 3900, `MainActivity` en primer plano, `AuthorizationStateReady` y búfer de crash sin entradas fatales. Sin capturas ni interacción con la lista de chats.
+- Evidencia: `D:/Descargas/tgx update/device-beta-395-launch.log`, `device-beta-395-activities.log`, `device-beta-395-logcat.log`, `device-beta-395-crash.log` y `release-beta-395-verification.json`.
+- `AI_CONTINUATION.md`, los dos submódulos ajenos y `gradle/wrapper/gradle-wrapper.jar` quedaron fuera del commit de producto. Los APK son assets de release, no historial Git.
+- Pendiente real: validación funcional específica con TalkBack de las cuatro superficies decorativas, `PageBlockFile`, `SwirlView` y el botón de emoji; el fallback antiguo de `SwirlView` sólo está cubierto por arnés.
+- Pendiente real: probar detección, descarga e instalación automática desde beta.395 hacia una release posterior; la migración manual desde beta.393/beta.394 sigue necesaria por el comparador roto.
 
 ## Lote publicado beta.392 (2026-11-27)
 
