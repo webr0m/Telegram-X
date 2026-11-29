@@ -233,6 +233,9 @@
   <item type="id" name="btn_miniAppRemove" />
   <item type="id" name="btn_openMiniApp" />
   <item type="id" name="controller_blocked" />
+  <item type="id" name="controller_closeBirthdays" />
+  <item type="id" name="menu_btn_closeBirthdays" />
+  <item type="id" name="menu_btn_hideCloseBirthdays" />
   <item type="id" name="controller_passcode" />
   <item type="id" name="controller_passcodeSetup" />
   <item type="id" name="controller_privacyKey" />

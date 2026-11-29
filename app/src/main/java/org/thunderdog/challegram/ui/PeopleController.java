@@ -153,6 +153,8 @@ public class PeopleController extends RecyclerViewController<PeopleController.Ar
     if (id == R.id.menu_people) {
       header.addButton(menu, R.id.menu_btn_addContact, R.drawable.baseline_person_add_24, getHeaderIconColorId(), this, Screen.dp(49f))
         .setContentDescriptionRes(R.string.AddContact);
+      header.addButton(menu, R.id.menu_btn_closeBirthdays, R.drawable.baseline_cake_variant_24, getHeaderIconColorId(), this, Screen.dp(49f))
+        .setContentDescriptionRes(R.string.TgxCloseBirthdays);
       header.addSearchButton(menu, this);
     } else {
       super.fillMenuItems(id, header, menu);
@@ -165,6 +167,8 @@ public class PeopleController extends RecyclerViewController<PeopleController.Ar
       PhoneController c = new PhoneController(context, tdlib);
       c.setMode(PhoneController.MODE_ADD_CONTACT);
       navigateTo(c);
+    } else if (id == R.id.menu_btn_closeBirthdays) {
+      navigateTo(new SettingsCloseBirthdaysController(context, tdlib));
     } else {
       super.onMenuItemPressed(id, view);
     }

@@ -7077,4 +7077,9 @@
   <string name="TgxBiometricsDeviceCredential">Unlock with your biometrics instead of the lock screen credentials.</string>
   <string name="TgxSuggestedSetProfilePhotoText">A photo helps people you know recognize your account.</string>
   <string name="TgxReadDateHiddenByYou">You hide your own read date, so you can\'t see theirs.</string>
+  <string name="TgxCloseBirthdays">Close birthdays</string>
+  <string name="TgxCloseBirthdaysEmpty">No close birthdays to show.</string>
+  <string name="TgxHideCloseBirthdays">Hide for 24 hours</string>
+  <string name="TgxHideCloseBirthdaysConfirm">Hide close birthdays for 24 hours? They will be shown again automatically after this period.</string>
+  <string name="TgxCloseBirthdaysHidden">Close birthdays hidden for 24 hours.</string>
 </resources>
