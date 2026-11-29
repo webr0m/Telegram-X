@@ -16,6 +16,7 @@ import android.content.Context;
 import android.graphics.drawable.Animatable;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.ImageView;
 
 import androidx.annotation.DrawableRes;
@@ -37,10 +38,23 @@ public final class SwirlView extends ImageView {
   }
 
   private State state = State.OFF;
+  private CharSequence errorMessage;
   private CancellableRunnable disabler;
 
   public SwirlView(Context context) {
     super(context);
+  }
+
+  @Override
+  public void onInitializeAccessibilityNodeInfo (AccessibilityNodeInfo info) {
+    super.onInitializeAccessibilityNodeInfo(info);
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      info.setStateDescription(state == State.ERROR ? errorMessage : null);
+    } else if (state == State.ERROR && errorMessage != null) {
+      CharSequence contentDescription = getContentDescription();
+      info.setContentDescription(contentDescription == null || contentDescription.length() == 0 ?
+        errorMessage : contentDescription + ", " + errorMessage);
+    }
   }
 
   public State getState () {
@@ -61,8 +75,9 @@ public final class SwirlView extends ImageView {
     }
   }
 
-  public void showError (boolean isFatal) {
+  public void showError (CharSequence errorMessage, boolean isFatal) {
     if (state == State.ERROR) {
+      this.errorMessage = errorMessage;
       /*if (disabler != null) {
         UI.removePendingRunnable(disabler);
         postDelayed(disabler, 1000);
@@ -74,6 +89,7 @@ public final class SwirlView extends ImageView {
       disabler = null;
     }
     State savedState = state;
+    this.errorMessage = errorMessage;
     setState(State.ERROR);
     if (!isFatal) {
       disabler = new CancellableRunnable() {
@@ -112,5 +128,8 @@ public final class SwirlView extends ImageView {
     }
 
     this.state = state;
+    if (state != State.ERROR) {
+      errorMessage = null;
+    }
   }
 }

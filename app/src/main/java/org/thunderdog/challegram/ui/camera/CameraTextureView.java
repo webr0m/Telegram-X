@@ -16,6 +16,7 @@ package org.thunderdog.challegram.ui.camera;
 
 import android.content.Context;
 import android.view.TextureView;
+import android.view.View;
 
 import org.thunderdog.challegram.Log;
 
@@ -27,6 +28,7 @@ public class CameraTextureView extends TextureView {
 
   public CameraTextureView (Context context) {
     super(context);
+    setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
   }
 
   public void setManager (CameraManagerTexture manager) {

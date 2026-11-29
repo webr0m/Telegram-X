@@ -1489,8 +1489,13 @@ public class SettingsAdapter extends RecyclerView.Adapter<SettingHolder> impleme
       }
       case ListItem.TYPE_CUSTOM_INLINE: {
         Object data = item.getData();
-        ((CustomResultView) holder.itemView).setInlineResult(data instanceof InlineResult ? (InlineResult<?>) data : data instanceof PageBlockFile ? ((PageBlockFile) data).getFile() : null);
-        ((CustomResultView) holder.itemView).forceSelected(item.isSelected(), item.getSelectionIndex());
+        CustomResultView resultView = (CustomResultView) holder.itemView;
+        if (data instanceof PageBlockFile) {
+          resultView.setPageBlockFile((PageBlockFile) data);
+        } else {
+          resultView.setInlineResult(data instanceof InlineResult ? (InlineResult<?>) data : null);
+        }
+        resultView.forceSelected(item.isSelected(), item.getSelectionIndex());
         break;
       }
       case ListItem.TYPE_PAGE_BLOCK:

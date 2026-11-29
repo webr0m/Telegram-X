@@ -18,6 +18,7 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
 
 import androidx.annotation.Nullable;
 
@@ -26,6 +27,7 @@ import org.thunderdog.challegram.R;
 import org.thunderdog.challegram.component.user.RemoveHelper;
 import org.thunderdog.challegram.config.Config;
 import org.thunderdog.challegram.data.InlineResult;
+import org.thunderdog.challegram.data.PageBlockFile;
 import org.thunderdog.challegram.loader.ComplexReceiver;
 import org.thunderdog.challegram.support.RippleSupport;
 import org.thunderdog.challegram.telegram.TdlibMessageViewer;
@@ -61,10 +63,18 @@ public class CustomResultView extends SparseDrawableView implements Destroyable,
   }
 
   @Override
-  public void onInitializeAccessibilityNodeInfo (android.view.accessibility.AccessibilityNodeInfo info) {
+  public void onInitializeAccessibilityNodeInfo (AccessibilityNodeInfo info) {
     super.onInitializeAccessibilityNodeInfo(info);
     boolean selected = (flags & FLAG_SELECTED) != 0;
-    info.setText(selected && selectionIndex >= 0 ? "Inline result, " + (selectionIndex + 1) : "Inline result");
+    if (pageBlockFile != null) {
+      StringBuilder text = new StringBuilder(pageBlockFile.getAccessibilityLabel());
+      if (selected && selectionIndex >= 0) {
+        text.append(", ").append(selectionIndex + 1);
+      }
+      info.setText(text.toString());
+    } else {
+      info.setText(selected && selectionIndex >= 0 ? "Inline result, " + (selectionIndex + 1) : "Inline result");
+    }
     info.setCheckable(true);
     info.setChecked(selected);
   }
@@ -74,6 +84,7 @@ public class CustomResultView extends SparseDrawableView implements Destroyable,
   }
 
   private @Nullable InlineResult<?> result;
+  private @Nullable PageBlockFile pageBlockFile;
 
   @Override
   public void performDestroy () {
@@ -85,11 +96,20 @@ public class CustomResultView extends SparseDrawableView implements Destroyable,
   }
 
   public void setInlineResult (@Nullable InlineResult<?> result) {
+    setInlineResult(result, null);
+  }
+
+  public void setPageBlockFile (@Nullable PageBlockFile pageBlockFile) {
+    setInlineResult(pageBlockFile != null ? pageBlockFile.getFile() : null, pageBlockFile);
+  }
+
+  private void setInlineResult (@Nullable InlineResult<?> result, @Nullable PageBlockFile pageBlockFile) {
     final boolean isAttached = (flags & FLAG_DETACHED) == 0;
     if (isAttached && this.result != null) {
       this.result.detachFromView(this);
     }
     this.result = result;
+    this.pageBlockFile = pageBlockFile;
     if (this.result != null) {
       this.result.layout(getMeasuredWidth(), receiver);
       this.result.requestFiles(receiver);

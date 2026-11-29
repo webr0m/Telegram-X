@@ -44,6 +44,7 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityEvent;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -1164,7 +1165,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
     emojiButton = new ImageView(context);
     emojiButton.setId(R.id.msg_emoji);
     emojiButton.setScaleType(ImageView.ScaleType.CENTER);
-    emojiButton.setImageResource(EmojiLayout.getTargetIcon(true));
+    setEmojiButtonIcon(EmojiLayout.getTargetIcon(true));
     emojiButton.setColorFilter(Theme.iconColor());
     addThemeFilterListener(emojiButton, ColorId.icon);
     emojiButton.setOnClickListener(this);
@@ -11025,10 +11026,10 @@ public class MessagesController extends ViewController<MessagesController.Argume
 
       setEmojiShown(true, true);
       if (emojiState) {
-        emojiButton.setImageResource(R.drawable.baseline_keyboard_24);
+        setEmojiButtonIcon(R.drawable.baseline_keyboard_24);
         emojiKeyboardFrameLayout.hideKeyboard(inputView);
       } else {
-        emojiButton.setImageResource(R.drawable.baseline_direction_arrow_down_24);
+        setEmojiButtonIcon(R.drawable.baseline_direction_arrow_down_24);
       }
     }
   }
@@ -11070,7 +11071,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
         emojiKeyboardFrameLayout.setVisible(false);
       }
       setEmojiShown(false, false);
-      emojiButton.setImageResource(getTargetIcon(true));
+      setEmojiButtonIcon(getTargetIcon(true));
     }
   }
 
@@ -11087,7 +11088,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
         emojiKeyboardFrameLayout.showKeyboard(inputView);
       }
       setEmojiShown(false, true);
-      emojiButton.setImageResource(getTargetIcon(true));
+      setEmojiButtonIcon(getTargetIcon(true));
     }
   }
 
@@ -14866,7 +14867,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
   public void onInputSelectionExistChanged (InputView v, boolean hasSelection) {
     textInputHasSelection = hasSelection;
     if (!emojiShown) {
-      emojiButton.setImageResource(getTargetIcon(true));
+      setEmojiButtonIcon(getTargetIcon(true));
     }
   }
 
@@ -14883,6 +14884,23 @@ public class MessagesController extends ViewController<MessagesController.Argume
   private void closeTextFormattingKeyboard () {
     if (textFormattingVisible && emojiShown) {
       closeEmojiKeyboard();
+    }
+  }
+
+  private void setEmojiButtonIcon (@DrawableRes int iconRes) {
+    emojiButton.setImageResource(iconRes);
+
+    @StringRes int descriptionRes;
+    if (emojiShown) {
+      descriptionRes = emojiState ? R.string.AccessibilityShowKeyboard : R.string.AccessibilityCloseEmojiKeyboard;
+    } else {
+      descriptionRes = getTargetIcon(true) == R.drawable.baseline_format_text_24 ? R.string.AccessibilityOpenTextFormatting : R.string.AccessibilityOpenEmojiKeyboard;
+    }
+
+    CharSequence description = Lang.getString(descriptionRes);
+    if (!TextUtils.equals(emojiButton.getContentDescription(), description)) {
+      emojiButton.setContentDescription(description);
+      emojiButton.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
     }
   }
 

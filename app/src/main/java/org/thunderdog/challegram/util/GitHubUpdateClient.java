@@ -541,14 +541,14 @@ final class GitHubUpdateClient {
     }
 
     boolean isNewerThan (Version other) {
-      int[] current = {major, minor, patch, build};
-      int[] candidate = {other.major, other.minor, other.patch, other.build};
-      for (int i = 0; i < current.length; i++) {
+      int[] candidate = {major, minor, patch, build};
+      int[] current = {other.major, other.minor, other.patch, other.build};
+      for (int i = 0; i < candidate.length; i++) {
         if (candidate[i] != current[i]) {
           return candidate[i] > current[i];
         }
       }
-      return other.beta > beta;
+      return beta > other.beta;
     }
   }
 }

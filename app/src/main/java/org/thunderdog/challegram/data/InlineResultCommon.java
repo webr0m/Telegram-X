@@ -20,6 +20,7 @@ import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.accessibility.AccessibilityEvent;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
@@ -73,6 +74,7 @@ public class InlineResultCommon extends InlineResult<TdApi.InlineQueryResult> im
   private AvatarPlaceholder avatarPlaceholder;
 
   private FileProgressComponent fileProgress;
+  private boolean pageBlockAccessibility;
   private boolean disableProgressInteract;
   private boolean needCloseButton;
   private TdApi.File targetFile;
@@ -271,6 +273,27 @@ public class InlineResultCommon extends InlineResult<TdApi.InlineQueryResult> im
 
   public String getTrackTitle () {
     return title;
+  }
+
+  public String getFileDescription () {
+    return description;
+  }
+
+  public boolean isFilePlaying () {
+    return fileProgress != null && fileProgress.isPlaying();
+  }
+
+  public void enablePageBlockAccessibility () {
+    pageBlockAccessibility = true;
+    if (fileProgress != null) {
+      fileProgress.setPlaybackStateListener(isPlaying -> notifyAccessibilityChanged());
+    }
+  }
+
+  private void notifyAccessibilityChanged () {
+    if (pageBlockAccessibility) {
+      currentViews.performWithViews(view -> view.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED));
+    }
   }
 
   @Nullable
@@ -679,6 +702,7 @@ public class InlineResultCommon extends InlineResult<TdApi.InlineQueryResult> im
         trimmedDesc = new Text.Builder(description, lastAvailWidth, Paints.getSubtitleStyleProvider(), TextColorSets.Regular.LIGHT).singleLine().build();
         invalidate();
       }
+      notifyAccessibilityChanged();
     }
   }
 

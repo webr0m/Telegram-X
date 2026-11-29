@@ -1263,6 +1263,7 @@ public class PasscodeController extends ViewController<PasscodeController.Args> 
     View target = Views.isValid(swirlView) ? swirlView : Views.isValid(biometricsView) ? biometricsView : null;
     if (target != null && isFocused()) {
       tooltipInfo = context.tooltipManager().builder(target).icon(R.drawable.baseline_error_24).show(tdlib, error);
+      target.announceForAccessibility(error);
     } else {
       UI.showToast(error, Toast.LENGTH_SHORT);
       tooltipInfo = null;
@@ -1272,10 +1273,10 @@ public class PasscodeController extends ViewController<PasscodeController.Args> 
     }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
       if (swirlView != null) {
-        swirlView.showError(isFatal);
+        swirlView.showError(error, isFatal);
       }
       if (biometricsView != null) {
-        biometricsView.showError(isFatal);
+        biometricsView.showError(error, isFatal);
       }
     }
     runOnUiThreadOptional(() -> {

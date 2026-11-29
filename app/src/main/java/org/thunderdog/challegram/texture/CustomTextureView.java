@@ -17,6 +17,7 @@ package org.thunderdog.challegram.texture;
 import android.content.Context;
 import android.opengl.GLES20;
 import android.view.TextureView;
+import android.view.View;
 
 @SuppressWarnings("NewApi")
 public class CustomTextureView extends TextureView {
@@ -31,6 +32,7 @@ public class CustomTextureView extends TextureView {
 
   public CustomTextureView (Context context) {
     super(context);
+    setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
     this.queue = new TextureViewQueue(new TextureViewQueue.Listener() {
       @Override
       public void onSurfaceCreated (int width, int height) {

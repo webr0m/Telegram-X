@@ -32,6 +32,7 @@ public class ImageReceiverView extends View implements Destroyable, AttachDelega
 
   public ImageReceiverView (Context context) {
     super(context);
+    setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
     this.receiver = new ImageReceiver(this, 0);
   }
 

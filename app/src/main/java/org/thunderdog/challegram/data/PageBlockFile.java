@@ -19,6 +19,8 @@ import android.view.View;
 import androidx.annotation.Nullable;
 
 import org.drinkless.tdlib.TdApi;
+import org.thunderdog.challegram.R;
+import org.thunderdog.challegram.core.Lang;
 import org.thunderdog.challegram.loader.ComplexReceiver;
 import org.thunderdog.challegram.loader.Receiver;
 import org.thunderdog.challegram.navigation.ViewController;
@@ -26,9 +28,12 @@ import org.thunderdog.challegram.player.TGPlayerController;
 import org.thunderdog.challegram.ui.ListItem;
 import org.thunderdog.challegram.util.DrawableProvider;
 
+import me.vkryl.core.StringUtils;
+
 public class PageBlockFile extends PageBlock {
   private final InlineResultCommon result;
   private final TGPlayerController.PlayListBuilder playListBuilder;
+  private final boolean voiceNote;
 
   public PageBlockFile (ViewController<?> context, TdApi.PageBlock pageBlock, int quoteLevel, String url, TGPlayerController.PlayListBuilder builder) {
     super(context, pageBlock, quoteLevel);
@@ -36,9 +41,11 @@ public class PageBlockFile extends PageBlock {
     this.playListBuilder = builder;
     if (result == null)
       throw new UnsupportedOperationException(pageBlock.toString());
+    this.voiceNote = pageBlock.getConstructor() == TdApi.PageBlockVoiceNote.CONSTRUCTOR;
     if (pageBlock.getConstructor() == TdApi.PageBlockAudio.CONSTRUCTOR) {
       result.setIsTrack(false);
     }
+    result.enablePageBlockAccessibility();
   }
 
   @Override
@@ -57,6 +64,27 @@ public class PageBlockFile extends PageBlock {
 
   public InlineResultCommon getFile () {
     return result;
+  }
+
+  public String getAccessibilityLabel () {
+    StringBuilder label = new StringBuilder();
+    String title = result.getTrackTitle();
+    if (!voiceNote || !StringUtils.equalsOrBothEmpty(title, Lang.getString(R.string.Audio))) {
+      appendAccessibilityPart(label, title);
+    }
+    appendAccessibilityPart(label, result.getFileDescription());
+    appendAccessibilityPart(label, Lang.getString(voiceNote ? R.string.Voice : R.string.Audio));
+    appendAccessibilityPart(label, Lang.getString(result.isFilePlaying() ? R.string.PlayPause : R.string.PlayPlay));
+    return label.toString();
+  }
+
+  private static void appendAccessibilityPart (StringBuilder label, @Nullable String part) {
+    if (!StringUtils.isEmpty(part)) {
+      if (label.length() > 0) {
+        label.append(", ");
+      }
+      label.append(part);
+    }
   }
 
   @Override

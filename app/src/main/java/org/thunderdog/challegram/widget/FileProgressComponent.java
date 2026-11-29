@@ -118,6 +118,10 @@ public class FileProgressComponent implements TdlibFilesManager.FileListener, Fa
     default void onProgress (TdApi.File file, float progress) { }
   }
 
+  public interface PlaybackStateListener {
+    void onPlaybackStateChanged (boolean isPlaying);
+  }
+
   private static final int FLAG_THEME = 1;
   private static final int FLAG_MEDIA_DOCUMENT = 1 << 1;
 
@@ -161,6 +165,7 @@ public class FileProgressComponent implements TdlibFilesManager.FileListener, Fa
   private float requestedAlpha = 1f, cloudAlpha = 1f;
 
   private @Nullable SimpleListener listener;
+  private @Nullable PlaybackStateListener playbackStateListener;
   private @Nullable FallbackFileProvider fallbackFileProvider;
 
   private TdApi.Message playPauseFile;
@@ -359,6 +364,14 @@ public class FileProgressComponent implements TdlibFilesManager.FileListener, Fa
     this.listener = listener;
   }
 
+  public void setPlaybackStateListener (@Nullable PlaybackStateListener listener) {
+    this.playbackStateListener = listener;
+  }
+
+  public boolean isPlaying () {
+    return isPlaying;
+  }
+
   public void setDownloadedIconRes (@DrawableRes int icon) {
     setDownloadedIconRes(icon, shouldAnimate());
   }
@@ -458,6 +471,9 @@ public class FileProgressComponent implements TdlibFilesManager.FileListener, Fa
       this.isPlaying = isPlaying;
       boolean animated = allowAnimation && shouldAnimate();
       setPlayPauseFactor(isPlaying ? 1f : 0f, animated);
+      if (playbackStateListener != null) {
+        playbackStateListener.onPlaybackStateChanged(isPlaying);
+      }
     }
   }
 
