@@ -10545,8 +10545,20 @@ public class MessagesController extends ViewController<MessagesController.Argume
   }
 
   public void onSwitchPm (InlineResultButton button) {
-    tdlib.sendBotStartMessage(button.getUserId(), getChatId(), button.botStartParameter());
-    inputView.setText("");
+    final String expectedInput = inputView.getInput();
+    final int expectedGeneration = inputView.getInlineSearchContext().getInlineQueryGeneration();
+    tdlib.sendBotStartMessage(button.getUserId(), getChatId(), button.botStartParameter(),
+      message -> clearInlineInputAfterSend(expectedInput, expectedGeneration));
+  }
+
+  private void clearInlineInputAfterSend (String expectedInput, int expectedGeneration) {
+    tdlib.ui().post(() -> {
+      if (!isDestroyed() && inputView != null && expectedInput.equals(inputView.getInput()) &&
+        inputView.getInlineSearchContext().getInlineQueryGeneration() == expectedGeneration) {
+        inputView.setInput("", false, true);
+        inputView.getInlineSearchContext().resetInlineBotsCache();
+      }
+    });
   }
 
   public void openGame (long ownerUserId, TdApi.Game game, final String url, TdApi.Message message) {
@@ -12271,11 +12283,10 @@ public class MessagesController extends ViewController<MessagesController.Argume
           getInputSuggestedPostInfo(replyInfo),
           obtainSilentMode()
         );
-        tdlib.sendInlineQueryResult(chat.id, topicId, replyTo, sendOptions, inlineQueryId, id);
-        if (clearInput) {
-          inputView.setInput("", false, true);
-          inputView.getInlineSearchContext().resetInlineBotsCache();
-        }
+        final String expectedInput = inputView.getInput();
+        final int expectedGeneration = inputView.getInlineSearchContext().getInlineQueryGeneration();
+        tdlib.sendInlineQueryResult(chat.id, topicId, replyTo, sendOptions, inlineQueryId, id,
+          clearInput ? message -> clearInlineInputAfterSend(expectedInput, expectedGeneration) : null);
       });
     }
   }

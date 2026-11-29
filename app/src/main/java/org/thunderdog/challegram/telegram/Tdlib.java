@@ -5251,11 +5251,29 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
   }
 
   public void sendInlineQueryResult (long chatId, @Nullable TdApi.MessageTopic topicId, @Nullable TdApi.InputMessageReplyTo replyTo, TdApi.MessageSendOptions options, long queryId, String resultId) {
-    client().send(new TdApi.SendInlineQueryResultMessage(chatId, topicId, replyTo, options, queryId, resultId, false), messageHandler());
+    sendInlineQueryResult(chatId, topicId, replyTo, options, queryId, resultId, null);
+  }
+
+  public void sendInlineQueryResult (long chatId, @Nullable TdApi.MessageTopic topicId, @Nullable TdApi.InputMessageReplyTo replyTo, TdApi.MessageSendOptions options, long queryId, String resultId, @Nullable RunnableData<TdApi.Message> after) {
+    client().send(new TdApi.SendInlineQueryResultMessage(chatId, topicId, replyTo, options, queryId, resultId, false), result -> {
+      messageHandler.onResult(result);
+      if (after != null && result.getConstructor() == TdApi.Message.CONSTRUCTOR) {
+        after.runWithData((TdApi.Message) result);
+      }
+    });
   }
 
   public void sendBotStartMessage (long botUserId, long chatId, String parameter) {
-    client().send(new TdApi.SendBotStartMessage(botUserId, chatId, parameter), messageHandler());
+    sendBotStartMessage(botUserId, chatId, parameter, null);
+  }
+
+  public void sendBotStartMessage (long botUserId, long chatId, String parameter, @Nullable RunnableData<TdApi.Message> after) {
+    client().send(new TdApi.SendBotStartMessage(botUserId, chatId, parameter), result -> {
+      messageHandler.onResult(result);
+      if (after != null && result.getConstructor() == TdApi.Message.CONSTRUCTOR) {
+        after.runWithData((TdApi.Message) result);
+      }
+    });
   }
 
   public void setChatMessageAutoDeleteTime (long chatId, int ttl) {

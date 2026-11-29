@@ -304,11 +304,16 @@ public class InlineSearchContext implements LocationHelper.LocationChangeListene
     return inProgress || callback.isDisplayingItems();
   }
 
+  public int getInlineQueryGeneration () {
+    return inlineQueryGeneration;
+  }
+
   private String currentInlineQuery;
   private @Nullable TdApi.Location currentQueryLocation;
   private @Nullable String currentNextOffset;
 
   private void resetInlineResultState () {
+    inlineQueryGeneration++;
     currentInlineQuery = null;
     currentNextOffset = null;
     currentQueryLocation = null;
@@ -655,6 +660,14 @@ public class InlineSearchContext implements LocationHelper.LocationChangeListene
   }
 
   private CancellableResultHandler inlineQueryHandler, inlineQueryMoreHandler;
+  private int inlineQueryGeneration;
+
+  private boolean isCurrentInlineQuery (long botUserId, long chatId, String inlineQuery, int generation) {
+    return generation == inlineQueryGeneration &&
+      inlineBot != null && inlineBot.id == botUserId &&
+      callback.provideInlineSearchChatId() == chatId &&
+      getInlineUsername() != null && inlineQuery.equals(getInlineQuery());
+  }
 
   private void cancelInlineQueryMoreRequest () {
     if (inlineQueryMoreHandler != null) {
@@ -664,6 +677,7 @@ public class InlineSearchContext implements LocationHelper.LocationChangeListene
   }
 
   private void cancelInlineQueryRequests () {
+    inlineQueryGeneration++;
     if (inlineQueryHandler != null) {
       inlineQueryHandler.cancel();
       inlineQueryHandler = null;
@@ -722,26 +736,44 @@ public class InlineSearchContext implements LocationHelper.LocationChangeListene
 
   private static ArrayList<InlineResult<?>> parseInlineResults (BaseActivity context, Tdlib tdlib, long inlineBotUserId, String inlineQuery, TdApi.InlineQueryResults results, TdApi.GetInlineQueryResults queryResults, String inlineNextOffset, boolean isMore) {
     // TODO support other button types
-    boolean hasButton = !isMore && results.button != null && results.button.type.getConstructor() == TdApi.InlineQueryResultsButtonTypeStartBot.CONSTRUCTOR;
-    final ArrayList<InlineResult<?>> items = new ArrayList<>(results.results.length + (hasButton ? 1 : 0));
-    if (hasButton) {
-      items.add(new InlineResultButton(context, tdlib, inlineBotUserId, results.button));
+    final ArrayList<InlineResult<?>> items = new ArrayList<>(results.results.length + 1);
+    if (!isMore && results.button != null) {
+      try {
+        if (results.button.type != null && results.button.type.getConstructor() == TdApi.InlineQueryResultsButtonTypeStartBot.CONSTRUCTOR) {
+          items.add(new InlineResultButton(context, tdlib, inlineBotUserId, results.button));
+        }
+      } catch (RuntimeException t) {
+        Log.w("Unable to parse inline query button", t);
+      }
     }
     TGPlayerController.PlayListBuilder builder = new CommonPlayListBuilder(items, queryResults, inlineNextOffset);
     for (TdApi.InlineQueryResult result : results.results) {
-      InlineResult<?> resultItem = InlineResult.valueOf(context, tdlib, inlineQuery, result, builder);
-      if (resultItem != null) {
-        resultItem.setBoundList(items);
-        resultItem.setQueryId(results.inlineQueryId);
-        items.add(resultItem);
+      try {
+        InlineResult<?> resultItem = InlineResult.valueOf(context, tdlib, inlineQuery, result, builder);
+        if (resultItem != null) {
+          resultItem.setBoundList(items);
+          resultItem.setQueryId(results.inlineQueryId);
+          items.add(resultItem);
+        }
+      } catch (RuntimeException t) {
+        Log.w("Unable to parse inline query result", t);
       }
     }
     return items;
   }
 
   private void searchInlineResults (final String botUsername, final String inlineQuery, final @Nullable Location userLocation, final boolean firstQuery) {
-    setInProgress(true);
+    if (inlineQueryHandler != null) {
+      inlineQueryHandler.cancel();
+      inlineQueryHandler = null;
+    }
     cancelInlineQueryMoreRequest();
+    final int generation = ++inlineQueryGeneration;
+    currentInlineQuery = null;
+    currentNextOffset = null;
+    currentQueryLocation = null;
+    hideResults();
+    setInProgress(true);
     final TdApi.Location location = userLocation != null ? new TdApi.Location(userLocation.getLatitude(), userLocation.getLongitude(), userLocation.getAccuracy()) : null;
     final long queryStartTime = SystemClock.uptimeMillis();
     final long botUserId = inlineBot.id;
@@ -755,19 +787,17 @@ public class InlineSearchContext implements LocationHelper.LocationChangeListene
           case TdApi.InlineQueryResults.CONSTRUCTOR: {
             final TdApi.InlineQueryResults results = (TdApi.InlineQueryResults) object;
             final long elapsed = SystemClock.uptimeMillis() - queryStartTime;
-            final ArrayList<InlineResult<?>> inlineResults = parseInlineResults(context, tdlib, inlineBot != null ? inlineBot.id : 0, inlineQuery, results, function, results.nextOffset, false);
+            final ArrayList<InlineResult<?>> inlineResults = parseInlineResults(context, tdlib, botUserId, inlineQuery, results, function, results.nextOffset, false);
             tdlib.ui().postDelayed(() -> {
-              if (!isCancelled() && getInlineUsername() != null) {
+              if (!isCancelled() && isCurrentInlineQuery(botUserId, chatId, inlineQuery, generation)) {
                 showInlineResults(inlineQuery, location, results.nextOffset, inlineResults);
               }
             }, firstQuery && elapsed < 100 ? 100 - elapsed : 0);
             break;
           }
           case TdApi.Error.CONSTRUCTOR: {
-            if (TD.errorCode(object) == 406) {
-              break;
-            }
-            if (TD.errorCode(object) == 502) {
+            int errorCode = TD.errorCode(object);
+            if (errorCode == 502) {
               UI.showBotDown(botUsername);
             }
             fallback = true;
@@ -780,7 +810,7 @@ public class InlineSearchContext implements LocationHelper.LocationChangeListene
         }
         if (fallback) {
           tdlib.ui().post(() -> {
-            if (!isCancelled() && getInlineUsername() != null) {
+            if (!isCancelled() && isCurrentInlineQuery(botUserId, chatId, inlineQuery, generation)) {
               setInProgress(false);
               hideResults();
             }
@@ -808,7 +838,10 @@ public class InlineSearchContext implements LocationHelper.LocationChangeListene
     }
 
     final String queryFinal = currentInlineQuery;
-    final TdApi.GetInlineQueryResults query = new TdApi.GetInlineQueryResults(inlineBot.id, callback.provideInlineSearchChatId(), currentQueryLocation, queryFinal, currentNextOffset);
+    final int generation = inlineQueryGeneration;
+    final long botUserId = inlineBot.id;
+    final long chatId = callback.provideInlineSearchChatId();
+    final TdApi.GetInlineQueryResults query = new TdApi.GetInlineQueryResults(botUserId, chatId, currentQueryLocation, queryFinal, currentNextOffset);
     final String lastNextOffset = this.currentNextOffset;
     inlineQueryMoreHandler = new CancellableResultHandler() {
       @Override
@@ -816,9 +849,9 @@ public class InlineSearchContext implements LocationHelper.LocationChangeListene
         switch (object.getConstructor()) {
           case TdApi.InlineQueryResults.CONSTRUCTOR: {
             final TdApi.InlineQueryResults results = (TdApi.InlineQueryResults) object;
-            final ArrayList<InlineResult<?>> inlineResults = parseInlineResults(context, tdlib, inlineBot != null ? inlineBot.id : 0, queryFinal, results, query, results.nextOffset, true);
+            final ArrayList<InlineResult<?>> inlineResults = parseInlineResults(context, tdlib, botUserId, queryFinal, results, query, results.nextOffset, true);
             tdlib.ui().post(() -> {
-              if (!isCancelled() && currentNextOffset != null && lastNextOffset.equals(currentNextOffset)) {
+              if (!isCancelled() && currentNextOffset != null && lastNextOffset.equals(currentNextOffset) && isCurrentInlineQuery(botUserId, chatId, queryFinal, generation)) {
                 cancelInlineQueryMoreRequest();
                 addInlineResults(results.nextOffset, inlineResults);
               }
@@ -827,7 +860,7 @@ public class InlineSearchContext implements LocationHelper.LocationChangeListene
           }
           default: {
             tdlib.ui().post(() -> {
-              if (!isCancelled() && currentNextOffset != null && lastNextOffset.equals(currentNextOffset)) {
+              if (!isCancelled() && currentNextOffset != null && lastNextOffset.equals(currentNextOffset) && isCurrentInlineQuery(botUserId, chatId, queryFinal, generation)) {
                 cancelInlineQueryMoreRequest();
                 setInProgress(false);
               }

@@ -20,17 +20,18 @@ import android.view.View;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import org.drinkless.tdlib.Client;
 import org.drinkless.tdlib.TdApi;
+import org.thunderdog.challegram.Log;
 import org.thunderdog.challegram.R;
 import org.thunderdog.challegram.component.user.SimpleUsersAdapter;
 import org.thunderdog.challegram.data.TD;
 import org.thunderdog.challegram.data.TGUser;
+import org.thunderdog.challegram.util.CancellableResultHandler;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class MediaBottomInlineBotsController extends MediaBottomBaseController<Void> implements Client.ResultHandler, SimpleUsersAdapter.Callback {
+public class MediaBottomInlineBotsController extends MediaBottomBaseController<Void> implements SimpleUsersAdapter.Callback {
   public MediaBottomInlineBotsController (MediaLayout context) {
     super(context, R.string.InlineBot);
   }
@@ -45,19 +46,48 @@ public class MediaBottomInlineBotsController extends MediaBottomBaseController<V
     buildContentView(true);
     setLayoutManager(new LinearLayoutManager(context(), RecyclerView.VERTICAL, false));
     setAdapter(adapter = new SimpleUsersAdapter(this, this, SimpleUsersAdapter.OPTION_CLICKABLE, this));
-    tdlib.client().send(new TdApi.GetTopChats(new TdApi.TopChatCategoryInlineBots(), 50), this);
+    topChatsHandler = new CancellableResultHandler() {
+      @Override
+      public void processResult (TdApi.Object object) {
+        handleTopChatsResult(object);
+      }
+    };
+    tdlib.client().send(new TdApi.GetTopChats(new TdApi.TopChatCategoryInlineBots(), 50), topChatsHandler);
     return contentView;
   }
 
   private SimpleUsersAdapter adapter;
+  private CancellableResultHandler topChatsHandler, defaultBotHandler;
+  private final ArrayList<TGUser> defaultBots = new ArrayList<>();
+  private int defaultBotSearchIndex;
+  private volatile boolean destroyed;
+
+  @Override
+  public void destroy () {
+    destroyed = true;
+    if (topChatsHandler != null) {
+      topChatsHandler.cancel();
+      topChatsHandler = null;
+    }
+    if (defaultBotHandler != null) {
+      defaultBotHandler.cancel();
+      defaultBotHandler = null;
+    }
+    super.destroy();
+  }
 
   protected void displayBots (final List<TGUser> users) {
+    if (destroyed) {
+      return;
+    }
     if (users.isEmpty()) {
       showError(R.string.NothingFound, 0, null, true);
     } else {
       hideProgress(() -> {
-        adapter.setUsers(users);
-        expandStartHeight(adapter);
+        if (!destroyed) {
+          adapter.setUsers(users);
+          expandStartHeight(adapter);
+        }
       });
     }
   }
@@ -77,40 +107,60 @@ public class MediaBottomInlineBotsController extends MediaBottomBaseController<V
 
   private static final String[] DEFAULT_BOTS = { "bing", "wiki", "gif", "nephobot", "vid" };
 
-  private ArrayList<TGUser> defaultBots = new ArrayList<>(DEFAULT_BOTS.length);
-
   private void loadNextBot () {
-    if (defaultBots.size() > DEFAULT_BOTS.length) {
+    if (destroyed) {
       return;
     }
-    if (defaultBots.size() == DEFAULT_BOTS.length) {
-      runOnUiThread(() -> displayBots(defaultBots));
-    } else {
-      tdlib.client().send(new TdApi.SearchPublicChat(DEFAULT_BOTS[defaultBots.size()]), this);
+    if (defaultBotSearchIndex == DEFAULT_BOTS.length) {
+      final ArrayList<TGUser> bots = new ArrayList<>(defaultBots);
+      runOnUiThread(() -> displayBots(bots));
+      return;
     }
+
+    final String username = DEFAULT_BOTS[defaultBotSearchIndex++];
+    defaultBotHandler = new CancellableResultHandler() {
+      @Override
+      public void processResult (TdApi.Object object) {
+        if (destroyed || isCancelled()) {
+          return;
+        }
+        switch (object.getConstructor()) {
+          case TdApi.Chat.CONSTRUCTOR: {
+            TdApi.User user = tdlib.chatUser((TdApi.Chat) object);
+            if (user != null) {
+              defaultBots.add(TGUser.createWithUsername(tdlib, user));
+            }
+            break;
+          }
+          case TdApi.Error.CONSTRUCTOR: {
+            Log.w("Cannot load inline bot %s: %s", username, TD.toErrorString(object));
+            break;
+          }
+        }
+        loadNextBot();
+      }
+    };
+    tdlib.client().send(new TdApi.SearchPublicChat(username), defaultBotHandler);
   }
 
-  private void addDefaultBot (TdApi.User user) {
-    defaultBots.add(TGUser.createWithUsername(tdlib, user));
-    loadNextBot();
-  }
-
-  @Override
-  public void onResult (TdApi.Object object) {
+  private void handleTopChatsResult (TdApi.Object object) {
+    if (destroyed) {
+      return;
+    }
     switch (object.getConstructor()) {
       case TdApi.Error.CONSTRUCTOR: {
-        dispatchError(TD.toErrorString(object), null, null, true);
+        Log.w("Cannot load top inline bots: %s", TD.toErrorString(object));
+        loadNextBot();
         break;
       }
-      case TdApi.Chat.CONSTRUCTOR: {
-        addDefaultBot(tdlib.chatUser((TdApi.Chat) object));
-        break;
-      }
+      case TdApi.Chat.CONSTRUCTOR:
       case TdApi.Chats.CONSTRUCTOR: {
-        long[] chatIds = ((TdApi.Chats) object).chatIds;
+        long[] chatIds = object.getConstructor() == TdApi.Chats.CONSTRUCTOR
+          ? ((TdApi.Chats) object).chatIds
+          : new long[] {TD.getChatId(object)};
         if (chatIds.length == 0) {
           loadNextBot();
-          break;
+          return;
         }
 
         final List<TGUser> users = new ArrayList<>(chatIds.length);
@@ -123,25 +173,32 @@ public class MediaBottomInlineBotsController extends MediaBottomBaseController<V
         }
 
         if (users.isEmpty()) {
-          tdlib.client().send(new TdApi.GetRecentInlineBots(), this);
+          tdlib.client().send(new TdApi.GetRecentInlineBots(), topChatsHandler);
         } else {
           runOnUiThread(() -> displayBots(users));
         }
-
         break;
       }
       case TdApi.Users.CONSTRUCTOR: {
         long[] userIds = ((TdApi.Users) object).userIds;
         if (userIds.length == 0) {
           loadNextBot();
-          break;
+          return;
         }
         final ArrayList<TdApi.User> users = tdlib.cache().users(userIds);
         final ArrayList<TGUser> parsedUsers = new ArrayList<>(userIds.length);
         for (TdApi.User user : users) {
           parsedUsers.add(TGUser.createWithUsername(tdlib, user));
         }
-        runOnUiThread(() -> displayBots(parsedUsers));
+        if (parsedUsers.isEmpty()) {
+          loadNextBot();
+        } else {
+          runOnUiThread(() -> displayBots(parsedUsers));
+        }
+        break;
+      }
+      default: {
+        loadNextBot();
         break;
       }
     }

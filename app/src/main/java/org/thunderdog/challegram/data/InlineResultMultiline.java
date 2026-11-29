@@ -97,7 +97,7 @@ public class InlineResultMultiline extends InlineResult<TdApi.InlineQueryResult>
     this.description = article.description;
     this.url = StringUtils.isEmpty(article.url) ? null : article.url; // ? null : article.url;
 
-    TdlibAccentColor accentColor = tdlib.accentColorForString(article.url.isEmpty() ? article.id : article.url);
+    TdlibAccentColor accentColor = tdlib.accentColorForString(StringUtils.isEmpty(article.url) ? article.id : article.url);
     avatarPlaceholder = new AvatarPlaceholder(AVATAR_PLACEHOLDER_RADIUS, new AvatarPlaceholder.Metadata(accentColor, TD.getLetters(title)), null);
 
     setMediaPreview(MediaPreview.valueOf(tdlib, article.thumbnail, null, Screen.dp(50f), Screen.dp(3f)));
