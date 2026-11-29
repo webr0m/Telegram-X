@@ -3316,7 +3316,7 @@ public class ShareController extends TelegramViewController<ShareController.Args
           canBeCopied = false;
           break;
         }
-        if (!Td.isText(message.content) && TD.canCopyText(message)) {
+        if (!Td.isText(message.content) && !Td.isEmpty(Td.trim(Td.textOrCaption(message.content)))) {
           canRemoveCaptions = true;
         }
       }

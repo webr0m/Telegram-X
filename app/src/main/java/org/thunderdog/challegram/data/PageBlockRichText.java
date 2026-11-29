@@ -45,6 +45,7 @@ import org.thunderdog.challegram.tool.Paints;
 import org.thunderdog.challegram.tool.Screen;
 import org.thunderdog.challegram.tool.Views;
 import org.thunderdog.challegram.ui.ListItem;
+import org.thunderdog.challegram.util.text.FormattedText;
 import org.thunderdog.challegram.util.text.Text;
 import org.thunderdog.challegram.util.text.TextColorSet;
 import org.thunderdog.challegram.util.text.TextColorSets;
@@ -111,6 +112,65 @@ public class PageBlockRichText extends PageBlock {
     this.paddingTop = hasKicker ? 10f : isFirst ? 20f : 16f;
     // setPadding(16f);
     // <h1>: margin: 21px 21px 12px;
+  }
+
+  public PageBlockRichText (ViewController<?> context, TdApi.PageBlockSectionHeading heading, int quoteLevel, @Nullable TdlibUi.UrlOpenParameters openParameters) {
+    super(context, heading, quoteLevel);
+    setText(new TdApi.RichTextBold(heading.text != null ? heading.text : new TdApi.RichTextPlain("")), getTitleProvider(), TextColorSets.InstantView.TITLE, openParameters);
+    this.paddingTop = 16f;
+    this.paddingBottom = 8f;
+  }
+
+  public PageBlockRichText (ViewController<?> context, TdApi.PageBlockThinking thinking, int quoteLevel, @Nullable TdlibUi.UrlOpenParameters openParameters) {
+    super(context, thinking, quoteLevel);
+    setText(new TdApi.RichTextPlain("…"), getCaptionProvider(), TextColorSets.InstantView.CAPTION, Text.FLAG_ALIGN_CENTER, openParameters);
+  }
+
+  public PageBlockRichText (ViewController<?> context, TdApi.PageBlockMathematicalExpression expression, int quoteLevel, @Nullable TdlibUi.UrlOpenParameters openParameters) {
+    super(context, expression, quoteLevel);
+    setText(new TdApi.RichTextPlain(expression.expression != null ? expression.expression : ""), getPreformattedProvider(), TextColorSets.InstantView.NORMAL, Text.FLAG_ALIGN_CENTER, openParameters);
+    this.backgroundColorId = ColorId.iv_preBlockBackground;
+    this.textHorizontalOffset = TEXT_HORIZONTAL_OFFSET_PRE_BLOCK;
+  }
+
+  public PageBlockRichText (ViewController<?> context, TdApi.PageBlockButtonRow buttonRow, int quoteLevel, @Nullable TdlibUi.UrlOpenParameters openParameters) {
+    super(context, buttonRow, quoteLevel);
+    final String separator = buttonRow.align == null ? "\n" : "   ";
+    final ArrayList<TdApi.RichText> texts = new ArrayList<>();
+    if (buttonRow.buttons != null) {
+      for (TdApi.InlineButton button : buttonRow.buttons) {
+        if (button == null || button.text == null) {
+          continue;
+        }
+        final FormattedText label;
+        try {
+          label = FormattedText.parseRichText(context, button.text, openParameters);
+        } catch (RuntimeException ignored) {
+          continue;
+        }
+        if (label.text.isEmpty()) {
+          continue;
+        }
+        if (!texts.isEmpty()) {
+          texts.add(new TdApi.RichTextPlain(separator));
+        }
+        texts.add(new TdApi.RichTextPlain(label.text));
+      }
+    }
+    int flags = Text.FLAG_ARTICLE;
+    if (buttonRow.align != null) {
+      switch (buttonRow.align.getConstructor()) {
+        case TdApi.PageBlockHorizontalAlignmentCenter.CONSTRUCTOR:
+          flags |= Text.FLAG_ALIGN_CENTER;
+          break;
+        case TdApi.PageBlockHorizontalAlignmentRight.CONSTRUCTOR:
+          flags |= Text.FLAG_ALIGN_RIGHT;
+          break;
+      }
+    }
+    TdApi.RichText text = texts.isEmpty() ? new TdApi.RichTextPlain("") : texts.size() == 1 ? texts.get(0) : new TdApi.RichTexts(texts.toArray(new TdApi.RichText[0]));
+    setText(text, getParagraphProvider(), TextColorSets.InstantView.NORMAL, flags, openParameters);
+    this.paddingTop = this.paddingBottom = 8f;
   }
 
   // Subtitle of the page

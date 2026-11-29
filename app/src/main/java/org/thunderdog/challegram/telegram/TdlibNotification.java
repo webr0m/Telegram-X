@@ -348,8 +348,8 @@ public class TdlibNotification implements Comparable<TdlibNotification> {
   public String getContentText () {
     switch (notification.type.getConstructor()) {
       case TdApi.NotificationTypeNewMessage.CONSTRUCTOR: {
-        TdApi.FormattedText text = Td.textOrCaption(((TdApi.NotificationTypeNewMessage) notification.type).message.content);
-        return Td.getText(text);
+        TdApi.Message message = ((TdApi.NotificationTypeNewMessage) notification.type).message;
+        return Td.getText(TD.getTextFromMessage(tdlib, message));
       }
       case TdApi.NotificationTypeNewPushMessage.CONSTRUCTOR:
         return Td.getText(((TdApi.NotificationTypeNewPushMessage) notification.type).content);

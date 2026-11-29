@@ -123,7 +123,7 @@ public class InlineResultMultiline extends InlineResult<TdApi.InlineQueryResult>
 
     setMessage(message);
 
-    TdApi.FormattedText text = Td.textOrCaption(message.content);
+    TdApi.FormattedText text = TD.getTextFromMessage(tdlib, message);
     TdApi.LinkPreview linkPreview = Td.isText(message.content) ? ((TdApi.MessageText) message.content).linkPreview : null;
 
     if (linkPreview != null) {
@@ -172,19 +172,20 @@ public class InlineResultMultiline extends InlineResult<TdApi.InlineQueryResult>
           }
         }
       }
-      if (effectiveEntity != null) {
-        if (Td.isUrl(effectiveEntity.type)) {
-          TdApi.FormattedText part1 = effectiveEntity.offset > 0 ? Td.substring(text, 0, effectiveEntity.offset) : null;
-          TdApi.FormattedText part2 = effectiveEntity.offset + effectiveEntity.length < text.text.length() ? Td.substring(text, effectiveEntity.offset + effectiveEntity.length) : null;
-          TdApi.FormattedText finalText = Td.trim(part1 != null && part2 != null ? Td.concat(part1, new TdApi.FormattedText("…", new TdApi.TextEntity[]{new TdApi.TextEntity(0, 1, new TdApi.TextEntityTypeTextUrl(url))}), part2) : part1 != null ? part1 : part2);
-          if (finalText != null && !StringUtils.equalsOrBothEmpty(url, finalText.text)) {
-            this.description = finalText.text;
-            this.descriptionEntities = finalText.entities;
-          }
-        } else {
-          this.description = text.text;
-          this.descriptionEntities = text.entities;
+      if (effectiveEntity == null) {
+        this.description = text.text;
+        this.descriptionEntities = text.entities;
+      } else if (Td.isUrl(effectiveEntity.type)) {
+        TdApi.FormattedText part1 = effectiveEntity.offset > 0 ? Td.substring(text, 0, effectiveEntity.offset) : null;
+        TdApi.FormattedText part2 = effectiveEntity.offset + effectiveEntity.length < text.text.length() ? Td.substring(text, effectiveEntity.offset + effectiveEntity.length) : null;
+        TdApi.FormattedText finalText = Td.trim(part1 != null && part2 != null ? Td.concat(part1, new TdApi.FormattedText("…", new TdApi.TextEntity[]{new TdApi.TextEntity(0, 1, new TdApi.TextEntityTypeTextUrl(url))}), part2) : part1 != null ? part1 : part2);
+        if (finalText != null && !StringUtils.equalsOrBothEmpty(url, finalText.text)) {
+          this.description = finalText.text;
+          this.descriptionEntities = finalText.entities;
         }
+      } else {
+        this.description = text.text;
+        this.descriptionEntities = text.entities;
       }
     }
 

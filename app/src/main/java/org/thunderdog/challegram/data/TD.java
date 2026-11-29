@@ -3724,7 +3724,11 @@ public class TD {
   }
 
   public static TdApi.FormattedText getTextFromMessage (TGMessage msg) {
-    return msg != null && msg.getMessage() != null ? Td.textOrCaption(msg.getMessage().content) : null;
+    return msg != null ? getTextFromMessage(msg.tdlib(), msg.getMessage()) : null;
+  }
+
+  public static TdApi.FormattedText getTextFromMessage (Tdlib tdlib, TdApi.Message msg) {
+    return msg != null ? MessageContentSupport.getText(tdlib, msg) : null;
   }
 
   public static String getTextFromMessage (TdApi.Message msg) {
@@ -3879,8 +3883,8 @@ public class TD {
     return null;
   }
 
-  public static boolean canCopyText (TdApi.Message msg) {
-    TdApi.FormattedText text = msg != null ? Td.textOrCaption(msg.content) : null;
+  public static boolean canCopyText (Tdlib tdlib, TdApi.Message msg) {
+    TdApi.FormattedText text = getTextFromMessage(tdlib, msg);
     return !Td.isEmpty(Td.trim(text));
   }
 

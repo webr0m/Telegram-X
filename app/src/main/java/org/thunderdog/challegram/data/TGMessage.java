@@ -8735,22 +8735,27 @@ public abstract class TGMessage implements InvalidateContentProvider, TdlibDeleg
           return new TGMessageService(context, msg, (TdApi.MessageTonWalletTransfer) content);
         }
 
-        // unsupported
         case TdApi.MessageRichMessage.CONSTRUCTOR:
-        case TdApi.MessageInvoice.CONSTRUCTOR:
+        case TdApi.MessageStakeDice.CONSTRUCTOR:
+        case TdApi.MessageChecklist.CONSTRUCTOR:
+        case TdApi.MessageWidget.CONSTRUCTOR: {
+          return new TGMessageText(context, msg, MessageContentSupport.create(tdlib, msg, content));
+        }
+        case TdApi.MessageInvoice.CONSTRUCTOR: {
+          return new TGMessageInvoice(context, msg, (TdApi.MessageInvoice) content);
+        }
+        case TdApi.MessagePaidMedia.CONSTRUCTOR: {
+          return new TGMessagePaidMedia(context, msg, (TdApi.MessagePaidMedia) content);
+        }
         case TdApi.MessagePassportDataSent.CONSTRUCTOR:
         case TdApi.MessageStory.CONSTRUCTOR:
         case TdApi.MessageChatSetBackground.CONSTRUCTOR:
         case TdApi.MessageUsersShared.CONSTRUCTOR:
         case TdApi.MessageChatShared.CONSTRUCTOR:
-        case TdApi.MessagePaidMedia.CONSTRUCTOR:
         case TdApi.MessageGiveawayPrizeStars.CONSTRUCTOR:
         case TdApi.MessageGift.CONSTRUCTOR:
         case TdApi.MessageRefundedUpgradedGift.CONSTRUCTOR:
-        case TdApi.MessageStakeDice.CONSTRUCTOR:
-
-        case TdApi.MessageGroupCall.CONSTRUCTOR: // TODO TGMessageCall
-        case TdApi.MessageChecklist.CONSTRUCTOR: // TODO TGMessagePoll
+        case TdApi.MessageGroupCall.CONSTRUCTOR:
         case TdApi.MessageSuggestedPostApprovalFailed.CONSTRUCTOR:
         case TdApi.MessageSuggestedPostApproved.CONSTRUCTOR:
         case TdApi.MessageSuggestedPostDeclined.CONSTRUCTOR:
@@ -8759,9 +8764,9 @@ public abstract class TGMessage implements InvalidateContentProvider, TdlibDeleg
         case TdApi.MessageGiftedGrams.CONSTRUCTOR:
         case TdApi.MessagePaymentSuccessfulBot.CONSTRUCTOR:
         case TdApi.MessageTonConnectRequest.CONSTRUCTOR:
-        case TdApi.MessageUnpaidMessagesAllowedByLink.CONSTRUCTOR:
-        case TdApi.MessageWidget.CONSTRUCTOR:
-          break;
+        case TdApi.MessageUnpaidMessagesAllowedByLink.CONSTRUCTOR: {
+          return new TGMessageService(context, msg, content);
+        }
 
         case TdApi.MessageUnsupported.CONSTRUCTOR:
           unsupportedStringRes = R.string.UnsupportedMessageType;
@@ -8769,7 +8774,7 @@ public abstract class TGMessage implements InvalidateContentProvider, TdlibDeleg
         // bots only
         case TdApi.MessagePassportDataReceived.CONSTRUCTOR:
         case TdApi.MessageWebAppDataReceived.CONSTRUCTOR: {
-          Log.e("Received bot message for a regular user:\n%s", msg);
+          Log.e("Received bot-only message %s for a regular user", content.getClass().getSimpleName());
           break;
         }
         default: {
@@ -9958,9 +9963,9 @@ public abstract class TGMessage implements InvalidateContentProvider, TdlibDeleg
     if (this instanceof TGMessageMedia) {
       long messageId = ((TGMessageMedia) this).getCaptionMessageId();
       TdApi.Message message = messageId != 0 ? getMessage(messageId) : null;
-      return TD.canCopyText(message);
+      return TD.canCopyText(tdlib, message);
     }
-    return TD.canCopyText(getNewestMessage());
+    return TD.canCopyText(tdlib, getNewestMessage());
   }
 
   public boolean isTranslatable () {

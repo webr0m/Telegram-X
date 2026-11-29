@@ -193,7 +193,7 @@ public class InstantViewController extends ViewController<InstantViewController.
             blocks = PageBlock.parse(this, getUrl(), getArgumentsStrict().instantView, pageBlock, this, null);
           } catch (Throwable t) {
             Log.e("Exception in instant view block", t);
-            context().tooltipManager().builder(view).show(tdlib, t instanceof UnsupportedOperationException ? R.string.InstantViewSectionUnsupported : R.string.InstantViewError).hideDelayed();
+            context().tooltipManager().builder(view).show(tdlib, t instanceof UnsupportedOperationException || t instanceof PageBlock.UnsupportedPageBlockException ? R.string.InstantViewSectionUnsupported : R.string.InstantViewError).hideDelayed();
             ((PageBlockRichText) pageBlock).toggleDetailsOpened();
             return;
           }
@@ -351,7 +351,7 @@ public class InstantViewController extends ViewController<InstantViewController.
     try {
       pageBlocks = parsePageBlocks(getArgumentsStrict().instantView);
     } catch (PageBlock.UnsupportedPageBlockException e) {
-      throw new UnsupportedOperationException();
+      throw new UnsupportedOperationException(e);
     }
 
     FrameLayout contentView = new FrameLayout(context);
@@ -495,17 +495,19 @@ public class InstantViewController extends ViewController<InstantViewController.
           UI.showError(error);
         } else {
           runOnUiThreadOptional(() -> {
-            if (!TD.hasInstantView(instantView.version)) {
+            if (!TD.hasInstantView(webPageInstantView.version)) {
               UI.showToast(R.string.InstantViewUnsupported, Toast.LENGTH_SHORT);
               UI.openUrl(getUrl());
             } else {
               List<PageBlock> pageBlocks;
               try {
-                pageBlocks = parsePageBlocks(instantView);
+                pageBlocks = parsePageBlocks(webPageInstantView);
               } catch (PageBlock.UnsupportedPageBlockException ignored) {
+                UI.showToast(R.string.InstantViewUnsupported, Toast.LENGTH_SHORT);
+                UI.openUrl(getUrl());
                 return;
               }
-              getArgumentsStrict().instantView = instantView;
+              getArgumentsStrict().instantView = webPageInstantView;
               buildCells(pageBlocks, true);
             }
           });

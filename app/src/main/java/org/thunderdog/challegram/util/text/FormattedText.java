@@ -436,25 +436,37 @@ public class FormattedText {
         break;
       }
       case TdApi.RichTextMathematicalExpression.CONSTRUCTOR: {
-        TdApi.RichTextMathematicalExpression mathematicalExpression = (TdApi.RichTextMathematicalExpression) in;
-        TextEntityCustom custom = new TextEntityCustom(context, context.tdlib(), "", offset[0], offset[0], flags, linkCached ? new TdlibUi.UrlOpenParameters(openParameters).forceInstantView() : openParameters)
-          .setReferenceAnchorName(referenceAnchorName).setCopyLink(copyLink)
-          .setMathematicalExpression(mathematicalExpression);
-        if (linkType != TextEntityCustom.LINK_TYPE_NONE) {
-          custom.setLink(linkOffset, linkLength, linkType, link, linkCached);
+        String expression = ((TdApi.RichTextMathematicalExpression) in).expression;
+        final String text = expression != null ? expression : "";
+        out.append(text);
+        if (!text.isEmpty() && (flags != 0 || linkType != TextEntityCustom.LINK_TYPE_NONE)) {
+          TextEntityCustom custom = new TextEntityCustom(context, context.tdlib(), text, offset[0], offset[0] + text.length(), flags, linkCached ? new TdlibUi.UrlOpenParameters(openParameters).forceInstantView() : openParameters)
+            .setReferenceAnchorName(referenceAnchorName).setCopyLink(copyLink);
+          if (linkType != TextEntityCustom.LINK_TYPE_NONE) {
+            custom.setLink(linkOffset, linkLength, linkType, link, linkCached);
+            linkLength[0] += text.length();
+          }
+          entities.add(custom);
         }
-        entities.add(custom);
+        offset[0] += text.length();
         break;
       }
       case TdApi.RichTextButton.CONSTRUCTOR: {
         TdApi.InlineButton button = ((TdApi.RichTextButton) in).button;
-        parseRichText(context, button.text, out, entities, offset, flags | TextEntityCustom.FLAG_CLICKABLE, linkOffset, new int[1], TextEntityCustom.LINK_TYPE_BUTTON, null, true, referenceAnchorName, null, new TdlibUi.UrlOpenParameters(openParameters), button);
+        // Instant View buttons have no action handler. Keep their label inert.
+        if (button != null && button.text != null) {
+          parseRichText(context, button.text, out, entities, offset, flags, linkOffset, linkLength, linkType, link, linkCached, referenceAnchorName, copyLink, openParameters);
+        }
         break;
       }
       case TdApi.RichTextDiff.CONSTRUCTOR: {
         TdApi.RichTextDiff textDiff = (TdApi.RichTextDiff) in;
-        // TODO textDiff.oldText
-        parseRichText(context, textDiff.text, out, entities, offset, flags, linkOffset, linkLength, linkType, link, linkCached, referenceAnchorName, copyLink, openParameters);
+        if (textDiff.oldText != null) {
+          parseRichText(context, textDiff.oldText, out, entities, offset, flags | TextEntityCustom.FLAG_STRIKETHROUGH, linkOffset, linkLength, linkType, link, linkCached, referenceAnchorName, copyLink, openParameters);
+        }
+        if (textDiff.text != null) {
+          parseRichText(context, textDiff.text, out, entities, offset, flags, linkOffset, linkLength, linkType, link, linkCached, referenceAnchorName, copyLink, openParameters);
+        }
         break;
       }
       case TdApi.RichTextIcon.CONSTRUCTOR: {

@@ -37,6 +37,7 @@ import org.thunderdog.challegram.ui.TonWalletController;
 import org.thunderdog.challegram.ui.MapController;
 import org.thunderdog.challegram.util.text.FormattedText;
 import org.thunderdog.challegram.util.text.TextColorSet;
+import org.thunderdog.challegram.util.text.TextEntity;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -164,6 +165,25 @@ public final class TGMessageService extends TGMessageServiceImpl {
 
   TGMessageService (MessagesManager context, TdApi.Message msg, TdApi.MessageContent initialGift) {
     super(context, msg);
+    if (MessageContentSupport.isServiceContent(initialGift)) {
+      setTextCreator(() -> {
+        TdApi.MessageContent current = msg.content.getConstructor() == initialGift.getConstructor() ? msg.content : initialGift;
+        TdApi.FormattedText text = MessageContentSupport.create(tdlib, msg, current);
+        return new FormattedText(text.text, TextEntity.valueOf(tdlib, text, openParameters()));
+      });
+      TdApi.MessageContent current = msg.content.getConstructor() == initialGift.getConstructor() ? msg.content : initialGift;
+      if (current instanceof TdApi.MessageStory story) {
+        setOnClickListener(() -> tdlib.ui().openChat(controller(), story.storyPosterChatId, null));
+      } else if (current instanceof TdApi.MessageChatShared shared) {
+        setOnClickListener(() -> tdlib.ui().openChat(controller(), shared.chat.chatId, null));
+      } else if (serviceRelatedMessageId(current) != 0) {
+        setOnClickListener(() -> {
+          TdApi.MessageContent latest = msg.content.getConstructor() == initialGift.getConstructor() ? msg.content : initialGift;
+          highlightOtherMessage(serviceRelatedMessageId(latest));
+        });
+      }
+      return;
+    }
     setTextCreator(() -> {
       TdApi.MessageContent content = msg.content.getConstructor() == initialGift.getConstructor() ? msg.content : initialGift;
       if (content instanceof TdApi.MessageUpgradedGiftPurchaseOffer offer) {
@@ -192,6 +212,21 @@ public final class TGMessageService extends TGMessageServiceImpl {
     });
   }
 
+  private static long serviceRelatedMessageId (TdApi.MessageContent content) {
+    if (content instanceof TdApi.MessageSuggestedPostApprovalFailed result) {
+      return result.suggestedPostMessageId;
+    } else if (content instanceof TdApi.MessageSuggestedPostApproved result) {
+      return result.suggestedPostMessageId;
+    } else if (content instanceof TdApi.MessageSuggestedPostDeclined result) {
+      return result.suggestedPostMessageId;
+    } else if (content instanceof TdApi.MessageSuggestedPostPaid result) {
+      return result.suggestedPostMessageId;
+    } else if (content instanceof TdApi.MessageSuggestedPostRefunded result) {
+      return result.suggestedPostMessageId;
+    }
+    return 0;
+  }
+
   TGMessageService (MessagesManager context, TdApi.Message msg, TdApi.MessageTonWalletTransfer initialTransfer) {
     super(context, msg);
     setTextCreator(() -> {
@@ -212,6 +247,11 @@ public final class TGMessageService extends TGMessageServiceImpl {
 
   @Override
   protected boolean updateMessageContent (TdApi.Message message, TdApi.MessageContent newContent, boolean isBottomMessage) {
+    if (MessageContentSupport.isServiceContent(newContent) && MessageContentSupport.isServiceContent(msg.content)) {
+      message.content = newContent;
+      updateServiceMessage();
+      return true;
+    }
     if (newContent instanceof TdApi.MessageUpgradedGiftPurchaseOffer ||
         newContent instanceof TdApi.MessageTonWalletTransfer) {
       message.content = newContent;
@@ -475,6 +515,16 @@ public final class TGMessageService extends TGMessageServiceImpl {
       setTextCreator(new ServiceMessageCreator() {
         @Override
         public FormattedText createText () {
+          if (MessageContentSupport.supportsPreview(message.content)) {
+            return getText(
+              R.string.ActionPinnedText,
+              new SenderArgument(sender, isUserChat()),
+              new MessageArgument(message, Td.ellipsize(
+                MessageContentSupport.create(tdlib, message, message.content),
+                MAX_PINNED_MESSAGE_PREVIEW_LENGTH
+              ))
+            );
+          }
           TdApi.FormattedText formattedText = Td.textOrCaption(message.content);
           if (!Td.isEmpty(formattedText)) {
             return getText(

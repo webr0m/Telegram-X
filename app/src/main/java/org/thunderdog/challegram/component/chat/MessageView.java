@@ -1380,8 +1380,8 @@ public class MessageView extends SparseDrawableView implements Destroyable, Draw
         } else if (optionItemId == R.id.btn_messageCopy) {
           TdApi.FormattedText text;
 
-          if (TD.canCopyText(msg.getMessage())) {
-            text = Td.textOrCaption(msg.getMessage().content);
+          if (msg.canCopyText()) {
+            text = TD.getTextFromMessage(m.tdlib(), msg.getMessage());
           } else if (msg instanceof TGMessageText) {
             text = ((TGMessageText) msg).getText();
           } else {
@@ -1418,7 +1418,7 @@ public class MessageView extends SparseDrawableView implements Destroyable, Draw
         colors.append(ViewController.OptionColor.NORMAL);
       }
 
-      if (TD.canCopyText(msg.getMessage()) || (msg instanceof TGMessageText && ((TGMessageText) msg).getText().text.trim().length() > 0)) {
+      if (msg.canCopyText() || (msg instanceof TGMessageText && ((TGMessageText) msg).getText().text.trim().length() > 0)) {
         ids.append(R.id.btn_messageCopy);
         strings.append(R.string.Copy);
         icons.append(R.drawable.baseline_content_copy_24);

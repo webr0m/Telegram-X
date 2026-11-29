@@ -238,6 +238,9 @@ public class ContentPreview {
         }
       }
     }
+    if (allowContent && MessageContentSupport.supportsPreview(message.content)) {
+      return new ContentPreview(null, 0, MessageContentSupport.create(tdlib, message, message.content));
+    }
     @TdApi.MessageContent.Constructors int type = message.content.getConstructor();
     TdApi.FormattedText formattedText;
     if (allowContent) {
@@ -761,7 +764,7 @@ public class ContentPreview {
       case TdApi.MessagePaidMessagesRefunded.CONSTRUCTOR:
       case TdApi.MessagePaidMessagePriceChanged.CONSTRUCTOR:
 
-      // Handled by getSimpleContentPreview, but unsupported
+      // Handled by getSimpleContentPreview
       case TdApi.MessageUnsupported.CONSTRUCTOR:
       case TdApi.MessageUsersShared.CONSTRUCTOR:
       case TdApi.MessageChatShared.CONSTRUCTOR:
@@ -1091,7 +1094,7 @@ public class ContentPreview {
 
       case TdApi.PushMessageContentInvoice.CONSTRUCTOR:
         if (((TdApi.PushMessageContentInvoice) push.content).isPinned)
-          return getNotificationPinned(R.string.ActionPinnedNoText, TdApi.MessageInvoice.CONSTRUCTOR, tdlib, chatId, push.senderId, push.senderName, null); // TODO
+          return getNotificationPinned(R.string.ActionPinnedNoText, TdApi.MessageInvoice.CONSTRUCTOR, tdlib, chatId, push.senderId, push.senderName, ((TdApi.PushMessageContentInvoice) push.content).price);
         else
           return getNotificationPreview(TdApi.MessageInvoice.CONSTRUCTOR, tdlib, chatId, push.senderId, push.senderName, ((TdApi.PushMessageContentInvoice) push.content).price);
 
@@ -1259,13 +1262,41 @@ public class ContentPreview {
           return new ContentPreview(isChannel ? EMOJI_LIVE_STREAM : EMOJI_VIDEO_CHAT, isChannel ? R.string.ChatContentLiveStreamAddSomeone : R.string.ChatContentVideoChatAddSomeone);
         }
       }
-      case TdApi.PushMessageContentPollOptionAdded.CONSTRUCTOR:
-      case TdApi.PushMessageContentChecklist.CONSTRUCTOR:
-      case TdApi.PushMessageContentChecklistTasksAdded.CONSTRUCTOR:
-      case TdApi.PushMessageContentChecklistTasksDone.CONSTRUCTOR:
-      case TdApi.PushMessageContentTonConnectRequest.CONSTRUCTOR:
+      case TdApi.PushMessageContentPollOptionAdded.CONSTRUCTOR: {
+        TdApi.PushMessageContentPollOptionAdded option = (TdApi.PushMessageContentPollOptionAdded) push.content;
+        return new ContentPreview(EMOJI_POLL_OPTION, 0,
+          Lang.getString(R.string.TgxMessagePollOptionAdded) + (!allowContent || StringUtils.isEmpty(option.text) ? "" : ": " + option.text));
+      }
+      case TdApi.PushMessageContentChecklist.CONSTRUCTOR: {
+        TdApi.PushMessageContentChecklist checklist = (TdApi.PushMessageContentChecklist) push.content;
+        if (checklist.isPinned) {
+          return getNotificationPinned(R.string.ActionPinnedChecklist, TdApi.MessageChecklist.CONSTRUCTOR,
+            tdlib, chatId, push.senderId, push.senderName, null);
+        }
+        return new ContentPreview(EMOJI_POLL, 0,
+          Lang.getString(R.string.TgxMessageChecklist) + (!allowContent || StringUtils.isEmpty(checklist.title) ? "" : ": " + checklist.title));
+      }
+      case TdApi.PushMessageContentChecklistTasksAdded.CONSTRUCTOR: {
+        int count = ((TdApi.PushMessageContentChecklistTasksAdded) push.content).taskCount;
+        return new ContentPreview(EMOJI_POLL, 0,
+          allowContent ? Lang.getString(R.string.TgxMessageChecklistTasksAdded) + ": " + Lang.plural(R.string.TgxMessageChecklistTaskCount, count) : Lang.getString(R.string.TgxMessageChecklistTasksAdded));
+      }
+      case TdApi.PushMessageContentChecklistTasksDone.CONSTRUCTOR: {
+        int count = ((TdApi.PushMessageContentChecklistTasksDone) push.content).taskCount;
+        return new ContentPreview(EMOJI_POLL, 0,
+          allowContent ? Lang.getString(R.string.TgxMessageChecklistTasksDone) + ": " + Lang.plural(R.string.TgxMessageChecklistTaskCount, count) : Lang.getString(R.string.TgxMessageChecklistTasksDone));
+      }
+      case TdApi.PushMessageContentTonConnectRequest.CONSTRUCTOR: {
+        String dappName = ((TdApi.PushMessageContentTonConnectRequest) push.content).dappName;
+        if (!allowContent || StringUtils.isEmpty(dappName)) {
+          return new ContentPreview(EMOJI_LINK, R.string.TgxMessageTonConnectRequestGeneric);
+        }
+        return new ContentPreview(EMOJI_LINK, 0, Lang.getString(R.string.TgxMessageTonConnectRequest, dappName));
+      }
       case TdApi.PushMessageContentTonWalletTransfer.CONSTRUCTOR: {
-        return getNotificationPreview(TdApi.MessageUnsupported.CONSTRUCTOR, tdlib, chatId, push.senderId, push.senderName, null);
+        TdApi.PushMessageContentTonWalletTransfer transfer = (TdApi.PushMessageContentTonWalletTransfer) push.content;
+        return new ContentPreview(EMOJI_INVOICE, 0,
+          Lang.getString(R.string.TgxMessageTonWalletTransfer) + (!allowContent || StringUtils.isEmpty(transfer.amount) ? "" : ": " + transfer.amount));
       }
       default:
         Td.assertPushMessageContent_497d2f0c();
@@ -1613,50 +1644,92 @@ public class ContentPreview {
       case TdApi.MessageSuggestBirthdate.CONSTRUCTOR:
         return new ContentPreview(null, R.string.BirthdateSuggestionPreview);
       case TdApi.MessageStory.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_INFO, R.string.TgxMessageStoryGeneric);
       case TdApi.MessageUsersShared.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_GROUP, R.string.TgxMessageUsersSharedGeneric);
       case TdApi.MessageChatShared.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_GROUP, R.string.TgxMessageChatSharedGeneric);
       case TdApi.MessageForumTopicCreated.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_INFO, R.string.TgxMessageForumTopicCreated);
       case TdApi.MessageForumTopicEdited.CONSTRUCTOR:
       case TdApi.MessageForumTopicIsClosedToggled.CONSTRUCTOR:
       case TdApi.MessageForumTopicIsHiddenToggled.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_INFO, R.string.TgxMessageForumTopicEdited);
       case TdApi.MessagePassportDataSent.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_FILE, R.string.TgxMessagePassportDataSentGeneric);
       case TdApi.MessageChatSetBackground.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_THEME, R.string.ChatBackground);
       case TdApi.MessagePremiumGiftCode.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_GIFT, R.string.TgxMessagePremiumGiftCode);
       case TdApi.MessageGiveawayPrizeStars.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_STARS, R.string.TgxMessageGiveawayPrizeGeneric);
       case TdApi.MessageGift.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_GIFT, R.string.Gift);
       case TdApi.MessageUpgradedGift.CONSTRUCTOR:
       case TdApi.MessageUpgradedGiftPurchaseOffer.CONSTRUCTOR:
       case TdApi.MessageUpgradedGiftPurchaseOfferRejected.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_GIFT, R.string.TgxMessageUpgradedGift);
       case TdApi.MessageRefundedUpgradedGift.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_GIFT, R.string.TgxMessageGiftRefundedGeneric);
       case TdApi.MessageStakeDice.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_DICE, R.string.ChatContentDice);
       case TdApi.MessageChecklist.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_POLL, R.string.TgxMessageChecklist);
       case TdApi.MessageChecklistTasksDone.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_POLL, R.string.TgxMessageChecklistTasksDone);
       case TdApi.MessageChecklistTasksAdded.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_POLL, R.string.TgxMessageChecklistTasksAdded);
       case TdApi.MessageGroupCall.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_CALL, R.string.TgxMessageGroupCall);
       case TdApi.MessagePaidMessagesRefunded.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_STARS, R.string.TgxMessagePaidMessagesRefunded);
       case TdApi.MessagePaidMessagePriceChanged.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_PAID_DIRECT_MESSAGES, R.string.TgxMessagePaidMessagePriceChanged);
       case TdApi.MessageSuggestedPostApprovalFailed.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_INFO, R.string.TgxMessageSuggestedPostApprovalFailed);
       case TdApi.MessageSuggestedPostApproved.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_INFO, R.string.TgxMessageSuggestedPostApproved);
       case TdApi.MessageSuggestedPostDeclined.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_INFO, R.string.TgxMessageSuggestedPostDeclined);
       case TdApi.MessageSuggestedPostPaid.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_STARS, R.string.TgxMessageSuggestedPostPaid);
       case TdApi.MessageSuggestedPostRefunded.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_STARS, R.string.TgxMessageSuggestedPostRefunded);
       case TdApi.MessageGiftedGrams.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_GIFT, R.string.TgxMessageGiftedGramsGeneric);
       case TdApi.MessagePaymentSuccessfulBot.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_INVOICE, R.string.TgxMessagePaymentReceivedGeneric);
       case TdApi.MessageChatHasProtectedContentDisableRequested.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_LOCK, R.string.TgxMessageProtectedContentDisableRequested);
       case TdApi.MessageChatHasProtectedContentToggled.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_LOCK, R.string.TgxMessageProtectedContentUpdated);
       case TdApi.MessageChatOwnerChanged.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_GROUP, R.string.TgxMessageChatOwnerChanged);
       case TdApi.MessageChatOwnerLeft.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_GROUP, R.string.TgxMessageChatOwnerLeft);
       case TdApi.MessageManagedBotCreated.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_INFO, R.string.TgxMessageManagedBotCreated);
       case TdApi.MessagePollOptionAdded.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_POLL_OPTION, R.string.TgxMessagePollOptionAdded);
       case TdApi.MessagePollOptionDeleted.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_POLL_OPTION, R.string.TgxMessagePollOptionDeleted);
       case TdApi.MessageRichMessage.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_INFO, R.string.TgxMessageRichMessage);
       case TdApi.MessageChatAddedToCommunity.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_GROUP, R.string.TgxMessageChatAddedToCommunity);
       case TdApi.MessageChatRemovedFromCommunity.CONSTRUCTOR:
-      case TdApi.MessageTonConnectRequest.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_GROUP, R.string.TgxMessageChatRemovedFromCommunity);
+      case TdApi.MessageTonConnectRequest.CONSTRUCTOR: {
+        if (Td.isEmpty(formattedArgument)) {
+          return new ContentPreview(EMOJI_LINK, R.string.TgxMessageTonConnectRequestGeneric);
+        }
+        return new ContentPreview(EMOJI_LINK, 0,
+          Lang.getString(R.string.TgxMessageTonConnectRequest, Td.getText(formattedArgument)), true);
+      }
       case TdApi.MessageTonWalletTransfer.CONSTRUCTOR:
+        return new ContentPreview(EMOJI_INVOICE, R.string.TgxMessageTonWalletTransfer);
       case TdApi.MessageUnpaidMessagesAllowedByLink.CONSTRUCTOR:
-        // TODO support these previews
-        return new ContentPreview(EMOJI_QUIZ, R.string.UnsupportedMessage);
+        return new ContentPreview(EMOJI_INFO, R.string.TgxMessageUnpaidMessagesAllowed);
         
       case TdApi.MessageUnsupported.CONSTRUCTOR:
         return new ContentPreview(EMOJI_QUIZ, R.string.UnsupportedMessageType);

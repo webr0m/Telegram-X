@@ -180,9 +180,15 @@ public class PageBlockMedia extends PageBlock implements MediaWrapper.OnClickLis
   }
 
   private void parseWrappers (TdApi.PageBlock[] pageBlocks) {
+    if (pageBlocks == null) {
+      pageBlocks = new TdApi.PageBlock[0];
+    }
     this.wrappers = new ArrayList<>(pageBlocks.length);
     this.captions = new ArrayList<>(pageBlocks.length);
     for (TdApi.PageBlock pageBlock : pageBlocks) {
+      if (pageBlock == null) {
+        continue;
+      }
       MediaWrapper wrapper = null;
       TdApi.PageBlockCaption caption = null;
       switch (pageBlock.getConstructor()) {
@@ -214,7 +220,8 @@ public class PageBlockMedia extends PageBlock implements MediaWrapper.OnClickLis
           break;
         }
         default: {
-          throw new IllegalArgumentException("pageBlock.getConstructor() == " + pageBlock.getConstructor());
+          // Keep supported media children and skip unknown block types.
+          break;
         }
       }
       if (wrapper != null) {

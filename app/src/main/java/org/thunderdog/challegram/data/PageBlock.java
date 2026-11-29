@@ -479,9 +479,16 @@ public abstract class PageBlock {
     return out;
   }
 
-  public static class UnsupportedPageBlockException extends Exception { }
+  public static class UnsupportedPageBlockException extends Exception {
+    public UnsupportedPageBlockException (@Nullable TdApi.PageBlock block) {
+      super(block == null ? "Unsupported page block" : "Unsupported page block: " + block.getConstructor());
+    }
+  }
 
   private static void parse (ViewController<?> parent, List<PageBlock> out, ParseContext context, TdApi.PageBlock block, @Nullable TdlibUi.UrlOpenParameters openParameters) throws UnsupportedPageBlockException {
+    if (block == null) {
+      throw new UnsupportedPageBlockException(null);
+    }
     switch (block.getConstructor()) {
       // Page cover
       case TdApi.PageBlockCover.CONSTRUCTOR: {
@@ -502,6 +509,11 @@ public abstract class PageBlock {
       // Different variations of text blocks
       case TdApi.PageBlockTitle.CONSTRUCTOR: {
         PageBlockRichText text = new PageBlockRichText(parent, (TdApi.PageBlockTitle) block, context.quoteLevel(), out.isEmpty(), context.hasKicker, openParameters);
+        context.process(text, out);
+        break;
+      }
+      case TdApi.PageBlockSectionHeading.CONSTRUCTOR: {
+        PageBlockRichText text = new PageBlockRichText(parent, (TdApi.PageBlockSectionHeading) block, context.quoteLevel(), openParameters);
         context.process(text, out);
         break;
       }
@@ -533,6 +545,16 @@ public abstract class PageBlock {
       }
       case TdApi.PageBlockParagraph.CONSTRUCTOR: {
         PageBlockRichText text = new PageBlockRichText(parent, (TdApi.PageBlockParagraph) block, context.quoteLevel(), openParameters);
+        context.process(text, out);
+        break;
+      }
+      case TdApi.PageBlockThinking.CONSTRUCTOR: {
+        PageBlockRichText text = new PageBlockRichText(parent, (TdApi.PageBlockThinking) block, context.quoteLevel(), openParameters);
+        context.process(text, out);
+        break;
+      }
+      case TdApi.PageBlockMathematicalExpression.CONSTRUCTOR: {
+        PageBlockRichText text = new PageBlockRichText(parent, (TdApi.PageBlockMathematicalExpression) block, context.quoteLevel(), openParameters);
         context.process(text, out);
         break;
       }
@@ -577,6 +599,18 @@ public abstract class PageBlock {
           context.process(credit, out);
         }
         context.openQuotes.remove(context.openQuotes.size() - 1);
+        break;
+      }
+      case TdApi.PageBlockExpandableBlockQuote.CONSTRUCTOR: {
+        TdApi.PageBlockExpandableBlockQuote expandableQuote = (TdApi.PageBlockExpandableBlockQuote) block;
+        if (Td.isEmpty(expandableQuote.text) && Td.isEmpty(expandableQuote.credit)) {
+          break;
+        }
+        TdApi.PageBlockBlockQuote quote = new TdApi.PageBlockBlockQuote(
+          new TdApi.PageBlock[] {new TdApi.PageBlockParagraph(expandableQuote.text != null ? expandableQuote.text : new TdApi.RichTextPlain(""))},
+          expandableQuote.credit
+        );
+        parse(parent, out, context, quote, openParameters);
         break;
       }
       case TdApi.PageBlockPullQuote.CONSTRUCTOR: {
@@ -703,25 +737,15 @@ public abstract class PageBlock {
         context.setClosed(true, parent, out, false);
         break;
       }
+      case TdApi.PageBlockButtonRow.CONSTRUCTOR: {
+        PageBlockRichText text = new PageBlockRichText(parent, (TdApi.PageBlockButtonRow) block, context.quoteLevel(), openParameters);
+        context.process(text, out);
+        break;
+      }
       case TdApi.PageBlockCollage.CONSTRUCTOR: {
         TdApi.PageBlockCollage collageRaw = (TdApi.PageBlockCollage) block;
-        if (collageRaw.blocks.length == 0) {
-          break;
-        }
-        boolean isOk = true;
-        for (TdApi.PageBlock pageBlock : collageRaw.blocks) {
-          switch (pageBlock.getConstructor()) {
-            case TdApi.PageBlockPhoto.CONSTRUCTOR:
-            case TdApi.PageBlockVideo.CONSTRUCTOR:
-            case TdApi.PageBlockAnimation.CONSTRUCTOR: {
-              continue;
-            }
-          }
-          isOk = false;
-          break;
-        }
-        if (isOk) {
-          PageBlockMedia collage = new PageBlockMedia(parent, collageRaw, context.quoteLevel());
+        PageBlockMedia collage = new PageBlockMedia(parent, collageRaw, context.quoteLevel());
+        if (collage.getCount() > 0) {
           context.process(collage, out);
           context.processCaption(parent, collageRaw, collageRaw.caption, openParameters, out);
         }
@@ -729,25 +753,8 @@ public abstract class PageBlock {
       }
       case TdApi.PageBlockSlideshow.CONSTRUCTOR: {
         TdApi.PageBlockSlideshow slideshowRaw = (TdApi.PageBlockSlideshow) block;
-
-        if (slideshowRaw.blocks.length == 0) {
-          break;
-        }
-
-        boolean isOk = true;
-        for (TdApi.PageBlock pageBlock : slideshowRaw.blocks) {
-          switch (pageBlock.getConstructor()) {
-            case TdApi.PageBlockPhoto.CONSTRUCTOR:
-            case TdApi.PageBlockVideo.CONSTRUCTOR:
-            case TdApi.PageBlockAnimation.CONSTRUCTOR: {
-              continue;
-            }
-          }
-          isOk = false;
-          break;
-        }
-        if (isOk) {
-          PageBlockMedia slideshow = new PageBlockMedia(parent, slideshowRaw, context.quoteLevel());
+        PageBlockMedia slideshow = new PageBlockMedia(parent, slideshowRaw, context.quoteLevel());
+        if (slideshow.getCount() > 0) {
           context.process(slideshow, out);
           context.processCaption(parent, slideshowRaw, slideshowRaw.caption, openParameters, out);
         }
@@ -771,6 +778,15 @@ public abstract class PageBlock {
           context.process(voiceNote, out);
         }
         context.processCaption(parent, voiceNoteRaw, voiceNoteRaw.caption, openParameters, out);
+        break;
+      }
+      case TdApi.PageBlockDocument.CONSTRUCTOR: {
+        TdApi.PageBlockDocument documentRaw = (TdApi.PageBlockDocument) block;
+        if (documentRaw.document != null) {
+          PageBlockFile document = new PageBlockFile(parent, documentRaw, context.quoteLevel(), context.url, context.playListBuilder);
+          context.process(document, out);
+        }
+        context.processCaption(parent, documentRaw, documentRaw.caption, openParameters, out);
         break;
       }
 
@@ -817,8 +833,13 @@ public abstract class PageBlock {
         break;
       }
 
+      // Server-marked unsupported blocks are intentionally omitted.
+      case TdApi.PageBlockUnsupported.CONSTRUCTOR: {
+        break;
+      }
+
       default: {
-        throw new UnsupportedOperationException(block.toString());
+        throw new UnsupportedPageBlockException(block);
       }
     }
   }

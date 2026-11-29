@@ -427,6 +427,14 @@ public abstract class InlineResult <T> implements MessageSourceProvider {
       case TdApi.PageBlockVoiceNote.CONSTRUCTOR: {
         return new InlineResultCommon(context, tdlib, (TdApi.PageBlockVoiceNote) pageBlock, Lang.getString(R.string.Audio));
       }
+      case TdApi.PageBlockDocument.CONSTRUCTOR: {
+        TdApi.PageBlockDocument document = (TdApi.PageBlockDocument) pageBlock;
+        if (document.document != null) {
+          String title = document.document.fileName != null ? document.document.fileName : "";
+          return new InlineResultCommon(context, tdlib, new TdApi.InlineQueryResultDocument(null, document.document, title, ""));
+        }
+        return null;
+      }
     }
     return null;
   }

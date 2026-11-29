@@ -1106,7 +1106,7 @@ public class TGInlineKeyboard {
           org.thunderdog.challegram.ui.MiniAppPaymentController.openMessage(parent.messagesController(), parent.getMessage());
           break;
         case TdApi.InlineKeyboardButtonTypeCopyText.CONSTRUCTOR:
-          // TODO
+          UI.copyText(((TdApi.InlineKeyboardButtonTypeCopyText) type).text, R.string.CopiedText);
           break;
 
         case TdApi.InlineKeyboardButtonTypeWebApp.CONSTRUCTOR: {

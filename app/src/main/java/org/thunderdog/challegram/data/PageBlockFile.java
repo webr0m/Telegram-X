@@ -34,14 +34,16 @@ public class PageBlockFile extends PageBlock {
   private final InlineResultCommon result;
   private final TGPlayerController.PlayListBuilder playListBuilder;
   private final boolean voiceNote;
+  private final boolean document;
 
-  public PageBlockFile (ViewController<?> context, TdApi.PageBlock pageBlock, int quoteLevel, String url, TGPlayerController.PlayListBuilder builder) {
+  public PageBlockFile (ViewController<?> context, TdApi.PageBlock pageBlock, int quoteLevel, String url, TGPlayerController.PlayListBuilder builder) throws UnsupportedPageBlockException {
     super(context, pageBlock, quoteLevel);
     this.result = (InlineResultCommon) InlineResult.valueOf(context.context(), context.tdlib(), pageBlock, builder);
     this.playListBuilder = builder;
     if (result == null)
-      throw new UnsupportedOperationException(pageBlock.toString());
+      throw new UnsupportedPageBlockException(pageBlock);
     this.voiceNote = pageBlock.getConstructor() == TdApi.PageBlockVoiceNote.CONSTRUCTOR;
+    this.document = pageBlock.getConstructor() == TdApi.PageBlockDocument.CONSTRUCTOR;
     if (pageBlock.getConstructor() == TdApi.PageBlockAudio.CONSTRUCTOR) {
       result.setIsTrack(false);
     }
@@ -56,6 +58,9 @@ public class PageBlockFile extends PageBlock {
   @Override
   public boolean onClick (View view, boolean isLongPress) {
     if (!isLongPress) {
+      if (document) {
+        return result.performClick(view);
+      }
       context.tdlib().context().player().playPauseMessage(context.tdlib(), result.getPlayPauseMessage(), playListBuilder);
       return true;
     }
@@ -69,6 +74,13 @@ public class PageBlockFile extends PageBlock {
   public String getAccessibilityLabel () {
     StringBuilder label = new StringBuilder();
     String title = result.getTrackTitle();
+    if (document) {
+      appendAccessibilityPart(label, title);
+      appendAccessibilityPart(label, result.getFileDescription());
+      appendAccessibilityPart(label, Lang.getString(R.string.File));
+      appendAccessibilityPart(label, Lang.getString(R.string.Open));
+      return label.toString();
+    }
     if (!voiceNote || !StringUtils.equalsOrBothEmpty(title, Lang.getString(R.string.Audio))) {
       appendAccessibilityPart(label, title);
     }
