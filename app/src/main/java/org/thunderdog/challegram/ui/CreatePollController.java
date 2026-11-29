@@ -744,7 +744,9 @@ public class CreatePollController extends RecyclerViewController<CreatePollContr
       }
     }
     boolean multiAnswers = isMultiAnswers();
-    return count > 1 && !isQuiz || (correctOptionCount == 1) || (correctOptionCount > 1 && multiAnswers);
+    return isQuiz
+      ? correctOptionCount == 1 || (correctOptionCount > 1 && multiAnswers)
+      : count > 0;
   }
 
   private boolean isMultiAnswers () {
@@ -913,7 +915,7 @@ public class CreatePollController extends RecyclerViewController<CreatePollContr
       }
       options.add(new TdApi.InputPollOption(option, null));
     }
-    if (options.size() < 2)
+    if (options.isEmpty() || (isQuiz && correctOptionIds.isEmpty()))
       return;
 
     if (hasCustomEmoji && !tdlib.hasPremium()) {
