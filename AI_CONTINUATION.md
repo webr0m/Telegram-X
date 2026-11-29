@@ -2,14 +2,14 @@
 
 ## Estado actual
 - Rama: feature/official-flows
-- Commit de producto de beta.399: `afc9c93871093f2c82df848d1e71f1b587c1e0a9`; el commit de documentación va después sin mover el tag.
-- Último release publicado: beta.399 (prerelease, arm64-v8a y x64); ver sección «Lote publicado beta.399».
-- URL release: https://github.com/webr0m/Telegram-X/releases/tag/beta.399
+- Commit de producto de beta.400: `150c98addb5476ac3ce47b09fc259c2cdeea3e28`; el commit de documentación va después sin mover el tag.
+- Último release publicado: beta.400 (prerelease, arm64-v8a y x64); ver sección «Lote publicado beta.400».
+- URL release: https://github.com/webr0m/Telegram-X/releases/tag/beta.400
 - Canal de actualizaciones: GitHub Releases de `webr0m/Telegram-X`, incluyendo prereleases; la configuración queda en `local.properties` y `BuildConfig`.
-- Trabajo entregado: inventario cerrado de mensajes no compatibles, 109 rutas explícitas de `MessageContent`, resúmenes semánticos con privacidad, pago nativo sólo cuando TDLib lo permite, Instant View 36/36 PageBlocks y 31/31 RichTexts, `CopyText` inline, regalos firmados de marketplace y encuestas de una opción.
+- Trabajo entregado: inventario cerrado de mensajes no compatibles, 109 rutas explícitas de `MessageContent`, resúmenes semánticos con privacidad, pago nativo sólo cuando TDLib lo permite, Instant View 36/36 PageBlocks y 31/31 RichTexts, `CopyText` inline, regalos firmados de marketplace, encuestas de una opción y cumpleaños cercanos.
 - Fecha de entrega: 2026-11-29.
-- Revisiones publicadas: beta.397 corrige mensajes estructurados/RichText/Instant View; beta.398 añade mensaje y visibilidad a regalos de reventa; beta.399 admite encuestas y quizzes de una opción.
-- Siguiente trabajo autorizado: integrar y publicar cada mejora del orden recomendado, empezando por cumpleaños cercanos y resistencia del selector inline.
+- Revisiones publicadas: beta.397 corrige mensajes estructurados/RichText/Instant View; beta.398 añade mensaje y visibilidad a regalos de reventa; beta.399 admite encuestas y quizzes de una opción; beta.400 incorpora cumpleaños cercanos.
+- Siguiente trabajo autorizado: integrar y publicar cada mejora del orden recomendado, empezando por resistencia del selector inline.
 - Cambios pendientes locales no relacionados: submódulos app/jni/tgvoip/... y app/thirdparty/androidx-media/..., más gradle/wrapper/gradle-wrapper.jar. No tocarlos.
 
 ## Corrección del actualizador (2026-11-28, publicada en beta.395)
@@ -268,11 +268,28 @@ Notas sobre candidatos:
 
 ## Recomendación para continuar
 
-Prioridad inmediata: continuar el orden de integración autorizado, publicando una beta por mejora cerrada. Empezar por cumpleaños cercanos y tolerancia a fallos del selector inline; después calendario, fact checks, bienvenidas, repetición, efectos y passkeys.
+Prioridad inmediata: continuar el orden de integración autorizado, publicando una beta por mejora cerrada. Empezar por tolerancia a fallos del selector inline; después calendario, fact checks, bienvenidas, repetición, efectos y passkeys.
 
-1. Cumpleaños: crear un controlador accesible desde `PeopleController`, suscrito a `closeBirthdayUsers`; null significa desconocido, no vacío. Refrescar al recibir `UpdateContactCloseBirthdays` y `UpdateUser`, abrir chats privados y enviar `HideContactCloseBirthdays` esperando la actualización autoritativa. Reutilizar `UserView`, `Lang.getBirthdate` y un estado vacío propio; la acción debe indicar que oculta durante 24 horas.
+1. Cumpleaños cercanos: completado y publicado en beta.400; conserva null como desconocido, actualización autoritativa, usuarios/cache suscritos, chat privado y ocultado confirmado de 24 horas.
 2. Selector inline: aislar errores por bot y conservar resultados parciales.
 3. Mantener pendientes las pruebas TalkBack y la instalación automática completa; las comprobaciones estáticas y el smoke de arranque no las sustituyen.
+
+## Lote publicado beta.400 (2026-11-29)
+
+- Añade acceso accesible desde Contactos a `SettingsCloseBirthdaysController`, con filas `UserView`, fecha TDLib, apertura de chat privado y ocultado confirmado durante 24 horas.
+- `closeBirthdayUsers == null` conserva el significado de desconocido y muestra progreso; una lista vacía confirmada tiene su propio estado. Los usuarios que aún no están en caché también mantienen progreso y la pantalla se reconstruye al recibir `UpdateUser`.
+- La lista sigue el orden autoritativo de `UpdateContactCloseBirthdays`; `HideContactCloseBirthdays` no limpia datos de forma optimista y espera la actualización de TDLib. Sus callbacks se publican en el hilo UI con guardas de destrucción.
+- Commit de producto: `150c98addb5476ac3ce47b09fc259c2cdeea3e28`; 4 ficheros, 229 inserciones. Empujado a `origin/feature/official-flows`.
+- Tag anotado `beta.400`: objeto `d76dfd84edef9cf1b6b6b52fa24c6d920299b26e`, peeled target `150c98addb5476ac3ce47b09fc259c2cdeea3e28`. La documentación va en un commit posterior sin moverlo.
+- Release: <https://github.com/webr0m/Telegram-X/releases/tag/beta.400> (prerelease), publicada el `2026-11-29T22:44:15Z`.
+- Regresiones: `D:/Descargas/tgx update/tgx-close-birthdays-regressions.py`, 30/30 invariantes; registro `D:/Descargas/tgx update/verify-beta-400-close-birthdays.log`.
+- Compilación incremental y cinco sabores finales aprobados. La primera corrida paralela de cinco sabores detectó una carrera previa entre tareas nativas que comparten `vkryl/leveldb/jni/leveldb/out/x86_64`; la repetición segura con `--no-parallel --max-workers=1` terminó `BUILD SUCCESSFUL in 2m 8s` sin limpiar ni borrar artefactos. Registro final: `D:/Descargas/tgx update/build-beta-400-five-flavors-serial.log`.
+- APK ARM64 final: `BUILD SUCCESSFUL in 1m 41s`; 99.883.763 bytes; SHA-256 `44d3180c240e73dde563c9678aaf9d3f530791c1c2a420c6b283e8a706ed3f2a`.
+- APK x64 final: `BUILD SUCCESSFUL in 1m 8s`; 107.036.886 bytes; SHA-256 `99742879dbe2d3228524c0c9219883b0ae56dc6eb11398a9ae62e92e35317f27`.
+- Ambos APK: paquete `org.example.tgx`, `versionCode=1834000`, minSdk 33, target SDK 37, ABI correcto, alineación y firma V2 válidas, 41.046 clases DEX y certificado debug `6e9530ff0d13b296292dad593eb82770c5bc25147a05e6bb32a7afca36adf15f`. Dos assets remotos `uploaded`, con tamaños y digests cotejados; evidencia en `D:/Descargas/tgx update/tgx-beta-1834-400-release/`.
+- AVD `wrgram-test`: instalación `Success`, PID 5466 estable durante 15 segundos, `MainActivity` reanudada, `AuthorizationStateReady`, cero excepciones fatales y cero entradas nuevas de crash. El `versionName` instalado incluye el sufijo nativo `-x64-debug`. Sin capturas ni interacción con chats; no se ocultaron cumpleaños reales ni se hizo una prueba TalkBack completa.
+- Selección real del actualizador beta.399→beta.400: 9/9 invariantes; registro `D:/Descargas/tgx update/verify-beta-400-update-selection.log`.
+- Los dos submódulos ajenos y `gradle/wrapper/gradle-wrapper.jar` quedaron fuera del commit y no se restauraron ni limpiaron. Los APK siguen siendo assets de release, no historial Git.
 
 ## Lote publicado beta.399 (2026-11-29)
 
