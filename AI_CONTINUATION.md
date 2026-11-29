@@ -2,14 +2,14 @@
 
 ## Estado actual
 - Rama: feature/official-flows
-- Commit de producto de beta.400: `150c98addb5476ac3ce47b09fc259c2cdeea3e28`; el commit de documentación va después sin mover el tag.
-- Último release publicado: beta.400 (prerelease, arm64-v8a y x64); ver sección «Lote publicado beta.400».
-- URL release: https://github.com/webr0m/Telegram-X/releases/tag/beta.400
+- Commit de producto de beta.401: `2646d11437c5213877ceb66e15959fdbcbc57f97`; el commit de documentación va después sin mover el tag.
+- Último release publicado: beta.401 (prerelease, arm64-v8a y x64); ver sección «Lote publicado beta.401».
+- URL release: https://github.com/webr0m/Telegram-X/releases/tag/beta.401
 - Canal de actualizaciones: GitHub Releases de `webr0m/Telegram-X`, incluyendo prereleases; la configuración queda en `local.properties` y `BuildConfig`.
-- Trabajo entregado: inventario cerrado de mensajes no compatibles, 109 rutas explícitas de `MessageContent`, resúmenes semánticos con privacidad, pago nativo sólo cuando TDLib lo permite, Instant View 36/36 PageBlocks y 31/31 RichTexts, `CopyText` inline, regalos firmados de marketplace, encuestas de una opción y cumpleaños cercanos.
+- Trabajo entregado: inventario cerrado de mensajes no compatibles, 109 rutas explícitas de `MessageContent`, resúmenes semánticos con privacidad, pago nativo sólo cuando TDLib lo permite, Instant View 36/36 PageBlocks y 31/31 RichTexts, `CopyText` inline, regalos firmados de marketplace, encuestas de una opción, cumpleaños cercanos y selector inline tolerante a fallos.
 - Fecha de entrega: 2026-11-29.
-- Revisiones publicadas: beta.397 corrige mensajes estructurados/RichText/Instant View; beta.398 añade mensaje y visibilidad a regalos de reventa; beta.399 admite encuestas y quizzes de una opción; beta.400 incorpora cumpleaños cercanos.
-- Siguiente trabajo autorizado: integrar y publicar cada mejora del orden recomendado, empezando por resistencia del selector inline.
+- Revisiones publicadas: beta.397 corrige mensajes estructurados/RichText/Instant View; beta.398 añade mensaje y visibilidad a regalos de reventa; beta.399 admite encuestas y quizzes de una opción; beta.400 incorpora cumpleaños cercanos; beta.401 aísla fallos del selector inline.
+- Siguiente trabajo autorizado: integrar y publicar cada mejora del orden recomendado, empezando por el calendario de mensajes del chat.
 - Cambios pendientes locales no relacionados: submódulos app/jni/tgvoip/... y app/thirdparty/androidx-media/..., más gradle/wrapper/gradle-wrapper.jar. No tocarlos.
 
 ## Corrección del actualizador (2026-11-28, publicada en beta.395)
@@ -268,11 +268,28 @@ Notas sobre candidatos:
 
 ## Recomendación para continuar
 
-Prioridad inmediata: continuar el orden de integración autorizado, publicando una beta por mejora cerrada. Empezar por tolerancia a fallos del selector inline; después calendario, fact checks, bienvenidas, repetición, efectos y passkeys.
+Prioridad inmediata: continuar el orden de integración autorizado, publicando una beta por mejora cerrada. El selector inline ya quedó cerrado en beta.401; seguir con el calendario de mensajes, fact checks, bienvenidas, repetición, efectos y passkeys.
 
-1. Cumpleaños cercanos: completado y publicado en beta.400; conserva null como desconocido, actualización autoritativa, usuarios/cache suscritos, chat privado y ocultado confirmado de 24 horas.
-2. Selector inline: aislar errores por bot y conservar resultados parciales.
+1. Selector inline: completado y publicado en beta.401; parsing aislado, progreso terminado, parciales en paginación, vigencia por generación/bot/chat/query, respaldo de bots y limpieza segura del compositor.
+2. Calendario de mensajes: siguiente flujo; requiere una pantalla nueva con rejilla mensual, días marcados, navegación y salto al mensaje representativo. `GetChatMessageCalendar` no admite hilos/temas de foro ni filtros de menciones/reacciones/encuestas sin leer.
 3. Mantener pendientes las pruebas TalkBack y la instalación automática completa; las comprobaciones estáticas y el smoke de arranque no las sustituyen.
+
+## Lote publicado beta.401 (2026-11-29)
+
+- Alcance: resistencia del selector inline existente, sin convertirlo en una búsqueda paralela de varios bots. Cinco ficheros de producto, 179 inserciones y 60 eliminaciones.
+- `helper/InlineSearchContext.java:307,665,737,765` introduce generación de consulta, parsing aislado de cabecera/resultados y guardas completas de bot, chat, query y generación. Una respuesta retrasada o una paginación de otra consulta ya no puede renderizarse; el error 406 termina el progreso y la paginación fallida conserva los parciales.
+- `component/attach/MediaBottomInlineBotsController.java:66,110,146` separa el índice de búsqueda de la lista de bots encontrados, continúa tras errores individuales y cancela las cadenas de top chats/respaldo al destruirse. El estado de destrucción es visible entre hilos de TDLib.
+- `telegram/Tdlib.java:5253-5278` añade sobrecargas con completion sin romper llamadas existentes; el completion de envío sólo corre cuando TDLib devuelve `Message` y después se conserva el manejo genérico del mensaje.
+- `ui/MessagesController.java:10547-10566,12288` difiere la limpieza del compositor hasta el envío confirmado y exige el mismo texto y generación de consulta. `data/InlineResultMultiline.java:100` evita desreferenciar URLs nulas/vacías al elegir el color de acento.
+- Regresiones reproducibles: `D:/Descargas/tgx update/tgx-inline-resilience-regressions.py`, 53/53 invariantes, registro `D:/Descargas/tgx update/verify-beta-401-inline-resilience.log`; `D:/Descargas/tgx update/tgx-inline-resilience-jvm.py`, 19/19 casos conductuales sobre métodos reales extraídos, registro `D:/Descargas/tgx update/verify-beta-401-inline-resilience-jvm.log`.
+- Compilación final `latest`: `BUILD SUCCESSFUL in 43s` (`D:/Descargas/tgx update/build-beta-401-inline-final.log`). Cinco sabores seriales con `--no-parallel --max-workers=1`: `BUILD SUCCESSFUL in 6m` (`D:/Descargas/tgx update/build-beta-401-five-flavors-serial.log`).
+- APK ARM64: `BUILD SUCCESSFUL in 1m 5s`; 99.900.147 bytes; SHA-256 `455c28522d50b8246b6dc56b5ff8e63576eb110d8a9e4220cbefe76abb3e965b`. APK x64: `BUILD SUCCESSFUL in 1m 5s`; 107.053.270 bytes; SHA-256 `e1a103e7b52b62a5fd372ff62cf73eb739d2b4863a356b79afcdb0e64d0a3f3b`.
+- Ambos APK: 41.053 clases DEX, ABI correcta, alineación y firma V2 verificadas, certificado debug `6e9530ff0d13b296292dad593eb82770c5bc25147a05e6bb32a7afca36adf15f`; informe `D:/Descargas/tgx update/tgx-beta-1834-401-release/verification.json`.
+- Dispositivo: smoke x64 en `emulator-5554`, PID 5665 estable a los 15 segundos, `MainActivity` reanudada, `AuthorizationStateReady`, sin excepción fatal ni entradas nuevas en crash. Sin capturas ni interacción con chats; informe `D:/Descargas/tgx update/tgx-beta-1834-401-release/smoke-final/verification.json`.
+- Commit de producto: `2646d11437c5213877ceb66e15959fdbcbc57f97` (`fix: isolate inline bot search failures`), empujado a `origin/feature/official-flows`. Tag anotado `beta.401` sobre ese commit; la documentación va en un commit posterior sin moverlo.
+- Release: <https://github.com/webr0m/Telegram-X/releases/tag/beta.401> (prerelease), publicada el `2026-11-29T23:12:31Z`; dos assets `uploaded`, tamaños y digests remotos cotejados en `D:/Descargas/tgx update/tgx-beta-1834-401-release/remote-verification.json`.
+- Actualizador beta.400→beta.401: 9/9 invariantes de release/asset para ARM64 y x64; registro `D:/Descargas/tgx update/verify-beta-401-update-selection.log`.
+- Límites: no se hizo una prueba funcional del selector en una conversación real ni TalkBack; el smoke sólo acredita instalación/arranque. Los submódulos y `gradle-wrapper.jar` conservan sus cambios previos ajenos y quedaron fuera del commit.
 
 ## Lote publicado beta.400 (2026-11-29)
 
