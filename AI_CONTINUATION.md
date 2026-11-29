@@ -2,13 +2,14 @@
 
 ## Estado actual
 - Rama: feature/official-flows
-- Commit de producto de beta.396: `712f93a62e44d12b05c33e24b676e6a07b9e9991`; el commit de documentación va después sin mover el tag.
-- Último release publicado: beta.396 (prerelease, arm64-v8a y x64); ver sección «Lote publicado beta.396».
-- URL release: https://github.com/webr0m/Telegram-X/releases/tag/beta.396
+- Commit de producto de beta.397: `db36af6787f452602328ba05afd640bf4f4afb6b`; el commit de documentación va después sin mover el tag.
+- Último release publicado: beta.397 (prerelease, arm64-v8a y x64); ver sección «Lote publicado beta.397».
+- URL release: https://github.com/webr0m/Telegram-X/releases/tag/beta.397
 - Canal de actualizaciones: GitHub Releases de `webr0m/Telegram-X`, incluyendo prereleases; la configuración queda en `local.properties` y `BuildConfig`.
 - Trabajo entregado: inventario cerrado de mensajes no compatibles, 109 rutas explícitas de `MessageContent`, resúmenes semánticos con privacidad, pago nativo sólo cuando TDLib lo permite, Instant View 36/36 PageBlocks y 31/31 RichTexts, y `CopyText` inline.
 - Fecha de entrega: 2026-11-29.
-- Revisión posterior a beta.396: hay correcciones locales compiladas para actualización de mensajes estructurados, orden preorder de entidades RichText y texto visible perdido; no están en el commit/tag/APK beta.396 y requieren una release posterior autorizada.
+- Revisión posterior a beta.396: las correcciones de actualización de mensajes estructurados, orden preorder de entidades RichText y texto visible perdido ya están publicadas en beta.397.
+- Siguiente trabajo autorizado: integrar y publicar cada mejora del orden recomendado, empezando por regalos firmados de marketplace, encuestas de una opción, cumpleaños cercanos y resistencia del selector inline.
 - Cambios pendientes locales no relacionados: submódulos app/jni/tgvoip/... y app/thirdparty/androidx-media/..., más gradle/wrapper/gradle-wrapper.jar. No tocarlos.
 
 ## Corrección del actualizador (2026-11-28, publicada en beta.395)
@@ -267,15 +268,28 @@ Notas sobre candidatos:
 
 ## Recomendación para continuar
 
-Prioridad inmediata: validar y publicar en una beta posterior autorizada las correcciones locales posteriores a beta.396 para mensajes estructurados, entidades RichText y texto visible de Instant View. No mover el tag beta.396 ni sustituir sus assets.
+Prioridad inmediata: continuar el orden de integración autorizado, publicando una beta por mejora cerrada. Empezar por regalos firmados de marketplace, encuestas de una opción, cumpleaños cercanos y tolerancia a fallos del selector inline; después calendario, fact checks, bienvenidas, repetición, efectos y passkeys.
 
-1. Verificar con TalkBack los ocho lotes publicados en beta.394 (`CameraControlButton`, `HeaderButton`, `RelativeSessionLayout`, `MenuMoreWrap`, `GiftHeaderView`, `MiniAppController`, `ShareController` y `ToggleHeaderView2`); el AVD ya permite transporte ADB, pero esas pruebas funcionales siguen pendientes.
-2. `CameraControlButton` quedó publicado en beta.394: etiquetas de cámara y flash, actualización durante el giro y wrapper accesible único para vídeo circular. Falta probarlo en dispositivo.
-3. `HeaderButton`, `RelativeSessionLayout`, `MenuMoreWrap`, `GiftHeaderView`, `MiniAppController`, `ShareController` y `ToggleHeaderView2` también están publicados en beta.394; los ocho lotes requieren prueba en dispositivo.
-4. Validar con TalkBack los lotes de beta.395: cuatro superficies decorativas, `PageBlockFile`/`CustomResultView`, `SwirlView` y botón de emoji del compositor.
-5. La actualización beta.393→beta.394 fallaba por un comparador invertido, ya corregido y publicado en beta.395. Instalar beta.395 manualmente si hace falta y comprobar después una actualización automática real beta.395→release posterior.
-6. Si se quiere otra integración grande, definir cuál (notificaciones, widgets, CarPlay/Android Auto, etc.) antes de implementar.
-7. Para continuar con accesibilidad, reevaluar la shortlist tras el botón de emoji del chat. Su semántica dinámica ya está publicada en beta.395; falta validarla con TalkBack. Mantener diferidos `PlaybackSpeedLayout` y `CameraButton` hasta diseñar acciones de gestos.
+1. Regalo firmado: reutilizar el compositor y selector público/privado existentes, validar `giftTextLengthMax` y la restricción de mensajes de pago antes de `SendResoldGift`.
+2. Encuesta: admitir una opción no vacía en encuestas normales y quizzes, manteniendo la selección de respuesta correcta y el límite del servidor.
+3. Cumpleaños: exponer `closeBirthdayUsers` en una superficie accesible y ofrecer `HideContactCloseBirthdays` sin filtrar datos innecesarios.
+4. Selector inline: aislar errores por bot y conservar resultados parciales.
+5. Mantener pendientes las pruebas TalkBack y la instalación automática completa; las comprobaciones estáticas y el smoke de arranque no las sustituyen.
+
+## Lote publicado beta.397 (2026-11-29)
+
+- Publica las correcciones de revisión posteriores a beta.396: regeneración de resúmenes estructurados, orden preorder de entidades RichText, etiquetas de enlaces, texto thinking y captiones de Instant View.
+- Commit de producto: `db36af6787f452602328ba05afd640bf4f4afb6b`; 4 ficheros, 40 inserciones y 10 eliminaciones. Empujado a `origin/feature/official-flows`.
+- Tag anotado `beta.397`: objeto `ef6a768a8827bb4409da43a13a0ce00ab08d49fb`, peeled target `db36af6787f452602328ba05afd640bf4f4afb6b`. La documentación va en un commit posterior sin moverlo.
+- Release: <https://github.com/webr0m/Telegram-X/releases/tag/beta.397> (prerelease), publicada el `2026-11-29T21:30:40Z`.
+- Regresiones: `tgx-rich-message-regressions.py` pasa actualización estructurada, preorder/etiquetas, 109 rutas, 36 PageBlocks, 31 RichTexts, 48 previews y privacidad/pago; `check-github-update-version.py` pasa 9/9.
+- Compilación ARM64: `BUILD SUCCESSFUL in 1m 3s`; x64: `BUILD SUCCESSFUL`; cinco sabores con tareas Java: `BUILD SUCCESSFUL in 58s`. Registros `D:/Descargas/tgx update/build-beta-397-*.log`.
+- APK ARM64: 99.864.939 bytes; SHA-256 `8d06f3a1683fd3a1ce9c8667179373a987b6d288d69abbc40759222668689c08`.
+- APK x64: 107.018.062 bytes; SHA-256 `929865497ddbef6ede24a6db05dec85e06b62dda4b4c7ce93dba0a1b9a886997`.
+- Ambos APK: paquete `org.example.tgx`, `versionCode=1834000`, minSdk 33, target SDK 37, ABI correcto, alineación y firma V2 válidas, 41.033 clases DEX y certificado debug `6e9530ff0d13b296292dad593eb82770c5bc25147a05e6bb32a7afca36adf15f`. Tamaños y SHA-256 remotos cotejados; dos assets `uploaded`.
+- AVD `wrgram-test`: instalación `Success`, PID 4364 estable durante 15 segundos, `MainActivity` reanudada, `AuthorizationStateReady`, cero excepciones fatales y cero entradas nuevas de crash. Sin capturas ni interacción con chats.
+- Selección real del actualizador beta.396→beta.397: 9/9 invariantes para ARM64/x64, orden inverso de la API, ABI ausente y desconocida; registro `D:/Descargas/tgx update/verify-beta-397-update-selection.log`.
+- Los dos submódulos ajenos y `gradle/wrapper/gradle-wrapper.jar` quedaron fuera del commit y no se restauraron ni limpiaron. Los APK siguen siendo assets de release, no historial Git.
 
 ## Lote publicado beta.396 (2026-11-29)
 
@@ -295,7 +309,7 @@ Prioridad inmediata: validar y publicar en una beta posterior autorizada las cor
 - AVD `wrgram-test`, x86_64 con GPU del host: instalación `Success`; PID 3777 estable durante 15 segundos; `MainActivity` reanudada; `AuthorizationStateReady`; cero excepciones fatales y cero entradas nuevas de crash. Sin capturas ni interacción con chats. Evidencia en `D:/Descargas/tgx update/tgx-beta-1834-396-device/`.
 - Selección real del actualizador contra las releases de GitHub: `D:/Descargas/tgx update/check-github-update-selection-beta396.py`, 9/9 invariantes; beta.395 selecciona beta.396 para ARM64/x64, beta.396 no se actualiza a sí misma y se rechazan ABI ausente/desconocida. La descarga e instalación automática completa en la app sigue pendiente.
 - Revisión posterior a la publicación: se corrigieron localmente la regeneración de resúmenes al actualizar mensajes estructurados, el orden preorder de entidades RichText anidadas y la pérdida de etiquetas de enlaces, captiones de mapa/embebidos, cabecera de artículos relacionados, texto de bloques thinking y captiones sin medios de collage/slideshow. Regresiones en `D:/Descargas/tgx update/verify-beta-396-post-review-regressions.log`; compilación `BUILD SUCCESSFUL in 55s` en `D:/Descargas/tgx update/build-beta-396-post-review-fixes.log`.
-- Esas correcciones posteriores no están en el commit, tag ni APK beta.396. No se creó beta.397 ni se sustituyeron assets porque no hay autorización para esa release concreta.
+- Esas correcciones posteriores no están en el commit, tag ni APK beta.396. En el momento de documentar beta.396 no se había creado beta.397; posteriormente, con autorización para esta secuencia, se publicaron como beta.397 sin sustituir assets de beta.396. Ver «Lote publicado beta.397».
 - Límites reales de beta.396: medios de pago sólo como resumen, miniaturas de mensajes ricos incompletas, botones RichText inertes y TalkBack pendiente. El assemble conjunto de los cinco sabores no terminó en esta continuación; los dos APK `latest` de release sí se construyeron y verificaron por separado.
 - Los dos submódulos ajenos y `gradle/wrapper/gradle-wrapper.jar` quedaron fuera del commit de producto y no se restauraron ni limpiaron. Los APK son assets de release, no historial Git.
 
