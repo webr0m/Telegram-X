@@ -140,6 +140,7 @@ import org.thunderdog.challegram.data.TD;
 import org.thunderdog.challegram.data.TGAudio;
 import org.thunderdog.challegram.data.TGBotStart;
 import org.thunderdog.challegram.data.TGMessage;
+import org.thunderdog.challegram.data.TGMessageEffect;
 import org.thunderdog.challegram.data.TGMessageBotInfo;
 import org.thunderdog.challegram.data.TGMessageLocation;
 import org.thunderdog.challegram.data.TGMessageMedia;
@@ -411,6 +412,16 @@ public class MessagesController extends ViewController<MessagesController.Argume
     TdApi.FormattedText currentText = null;
     boolean canSendWithoutMarkdown = inputView != null && !Td.equalsTo(inputView.getOutputText(true), currentText = inputView.getOutputText(false), true);
     List<HapticMenuHelper.MenuItem> items = tdlib.ui().fillDefaultHapticMenu(getChatId(), isEditingMessage(), canSendWithoutMarkdown, true);
+    tdlib.requestMessageEffectsLoad();
+    if (!isEditingMessage() && tdlib.ui().canSetMessageEffect(getChatId())) {
+      if (items == null)
+        items = new ArrayList<>();
+      items.add(new HapticMenuHelper.MenuItem(R.id.btn_sendEffect,
+        pendingMessageEffectId != 0 && !StringUtils.isEmpty(pendingMessageEffectEmoji) ?
+          Lang.getStringBold(R.string.TgxMessageEffectValue, pendingMessageEffectEmoji) :
+          Lang.getString(R.string.TgxMessageEffect),
+        R.drawable.baseline_stars_24));
+    }
     if (!canSendWithoutMarkdown && tdlib.shouldSendAsDice(currentText) && !isEditingMessage()) {
       if (items == null)
         items = new ArrayList<>();
@@ -458,6 +469,9 @@ public class MessagesController extends ViewController<MessagesController.Argume
       tdlib.ui().pickSchedulingState(this, sendOptions -> {
         send(sendOptions, true);
       }, getChatId(), false, false, null, null, 0, !hasAttachedFiles());
+    } else if (viewId == R.id.btn_sendEffect) {
+      tdlib.ui().showMessageEffectOptions(this, getChatId(), pendingMessageEffectId,
+        (effectId, emoji) -> setPendingMessageEffect(effectId, emoji), null);
     } else if (viewId == R.id.btn_sendNoMarkdown) {
       if (isEditingMessage()) {
         saveMessage(false);
@@ -4050,6 +4064,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
       checkCanSendMessagesToUser(true);
     }
     if (inputView != null) {
+      restorePendingMessageEffect(draftMessage != null ? draftMessage.effectId : 0);
       inputView.setChat(chat, messageThread, draftMessage != null ? draftMessage.content : null, getCustomInputPlaceholder(), silentButton != null && silentButton.getIsSilent());
       // region @MadeByLLM("gpt-6-astra", id = "forum-topics", ref = "PR #1095")
       if (composerForumContext() != null && composerForumContext().hasLocalDraft()) {
@@ -5245,6 +5260,55 @@ public class MessagesController extends ViewController<MessagesController.Argume
     tdlib.ui().openVoiceChatInvitation(this, invitation);
   }
 
+  /// [pendingMessageEffectId] is what reaches the request and the draft; [pendingMessageEffectEmoji] is display-only
+  /// and can lag behind when a draft restores an id the catalogue has not resolved yet.
+  private long pendingMessageEffectId;
+  private @Nullable String pendingMessageEffectEmoji;
+
+  private void setPendingMessageEffect (long effectId, @Nullable String emoji) {
+    this.pendingMessageEffectId = effectId;
+    this.pendingMessageEffectEmoji = emoji;
+  }
+
+  /// Called with the effectId of a draft coming from the server. An effect the account cannot use any more is dropped
+  /// instead of being sent back, because TDLib rejects an id the catalogue no longer serves.
+  private void restorePendingMessageEffect (long effectId) {
+    if (effectId == 0 || !tdlib.isMessageEffectActive(effectId)) {
+      setPendingMessageEffect(0, null);
+      return;
+    }
+    setPendingMessageEffect(effectId, null);
+    tdlib.loadMessageEffects(effects -> {
+      if (isDestroyed() || pendingMessageEffectId != effectId) {
+        return;
+      }
+      for (TGMessageEffect effect : effects) {
+        if (effect.id() == effectId) {
+          if (effect.isPremium() && !tdlib.hasPremium()) {
+            setPendingMessageEffect(0, null);
+          } else {
+            pendingMessageEffectEmoji = effect.emoji();
+          }
+          return;
+        }
+      }
+      setPendingMessageEffect(0, null);
+    });
+  }
+
+  /// The pending id travels with this composer, so it is re-checked at the last step: the effect could have left the
+  /// catalogue, and the target chat could be one TDLib rejects effects for.
+  private void applyPendingMessageEffect (@Nullable TdApi.MessageSendOptions sendOptions) {
+    if (sendOptions == null || pendingMessageEffectId == 0) {
+      return;
+    }
+    if (!tdlib.ui().canSetMessageEffect(chat.id) || !tdlib.isMessageEffectActive(pendingMessageEffectId)) {
+      setPendingMessageEffect(0, null);
+      return;
+    }
+    TdlibUi.withMessageEffect(sendOptions, pendingMessageEffectId);
+  }
+
   private boolean promptDraftPrefillOnFocus;
 
   public boolean fillDraft (TdApi.FormattedText fillDraft, boolean checkCurrentDraft) {
@@ -5440,7 +5504,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
           replyTo != null ? replyTo.toInputMessageReply() : null,
           (int) date,
           draftText,
-          0,
+          pendingMessageEffectId,
           null
         );
         final long outputChatId = messageThread != null ? messageThread.getChatId() : getChatId();
@@ -9366,6 +9430,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
 
     if (inputView != null) {
       TdApi.DraftMessage draftMessage = getDraftMessage();
+      restorePendingMessageEffect(draftMessage != null ? draftMessage.effectId : 0);
       inputView.setDraft(draftMessage != null ? draftMessage.content : null);
       setInputBlockFlag(FLAG_INPUT_EDITING, false);
     }
@@ -12028,6 +12093,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
       obtainSilentMode(),
       forceUpdateOrderOfInstalledStickerSets
     );
+    applyPendingMessageEffect(finalSendOptions);
     List<TdApi.Function<?>> functions = (List<TdApi.Function<?>>) (List<?>) TD.sendMessageText(chatId, topicId, replyTo, finalSendOptions, content, tdlib.maxMessageTextLength());
 
     if (showSlowModeRestriction(sendButton != null ? sendButton : inputView, finalSendOptions)) {
@@ -12082,6 +12148,8 @@ public class MessagesController extends ViewController<MessagesController.Argume
     if (!isDestroyed()) {
       manager.setSentMessages(null);
       if (success) {
+        /// A chosen effect is spent with the message it was picked for; leaving it armed would burst the next one too.
+        setPendingMessageEffect(0, null);
         // region @MadeByLLM("gpt-6-astra", id = "forum-topics", ref = "PR #1095")
         if (sendFromAll) {
           tdlib.settings().putLocalForumDraft(getChatId(), 0, null);
@@ -12390,6 +12458,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
         getInputSuggestedPostInfo(replyInfo),
         obtainSilentMode()
       );
+      applyPendingMessageEffect(finalSendOptions);
       return TD.toFunctions(chat.id, topicId, replyTo, finalSendOptions, content, needGroupMedia);
     }
     return null;
@@ -12654,6 +12723,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
       getInputSuggestedPostInfo(replyInfo),
       obtainSilentMode()
     );
+    applyPendingMessageEffect(finalSendOptions);
     boolean allowAudio = tdlib.getRestrictionStatus(chat, RightId.SEND_AUDIO) == null;
     boolean allowDocs = tdlib.getRestrictionStatus(chat, RightId.SEND_DOCS) == null;
     boolean allowVideos = tdlib.getRestrictionStatus(chat, RightId.SEND_VIDEOS) == null;
@@ -12708,6 +12778,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
         getInputSuggestedPostInfo(replyInfo),
         obtainSilentMode()
       );
+      applyPendingMessageEffect(sendOptions);
       final boolean isSecret = isSecretChat();
 
       Media.instance().post(() -> {
@@ -12752,6 +12823,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
       getInputSuggestedPostInfo(replyInfo),
       obtainSilentMode()
     );
+    applyPendingMessageEffect(finalSendOptions);
 
     final boolean isSecretChat = isSecretChat();
 
@@ -13410,6 +13482,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
         });
       }));
     }
+    restorePendingMessageEffect(draftMessage != null ? draftMessage.effectId : 0);
     inputView.setDraft(draftMessage != null ? draftMessage.content : null);
   }
 

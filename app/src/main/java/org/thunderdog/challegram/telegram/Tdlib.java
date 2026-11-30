@@ -69,6 +69,7 @@ import org.thunderdog.challegram.data.ForumHistory;
 import org.thunderdog.challegram.data.ForumNotificationReadScope;
 // endregion
 import org.thunderdog.challegram.data.TGMessage;
+import org.thunderdog.challegram.data.TGMessageEffect;
 import org.thunderdog.challegram.data.TGReaction;
 import org.thunderdog.challegram.emoji.Emoji;
 import org.thunderdog.challegram.emoji.EmojiCodes;
@@ -475,6 +476,9 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
   private TdlibOptions options = new TdlibOptions();
   private String[] diceEmoji;
   private Set<String> activeEmojiReactions;
+  private long[] activeReactionEffectIds, activeStickerEffectIds;
+  private boolean messageEffectsLoadRequested;
+  private final Map<Long, TGMessageEffect> messageEffects = new HashMap<>();
   private TdApi.ReactionType defaultReactionType;
   private TdApi.PaidReactionType defaultPaidReactionType;
   private final Map<String, TGReaction> cachedReactions = new HashMap<>();
@@ -4491,6 +4495,111 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
     }
   }
 
+  /// Reaction effects first, then the Premium-sticker ones: TDLib keeps the two lists apart in
+  /// updateAvailableMessageEffects and the picker preserves that order so an unlocked effect does not reshuffle rows.
+  public long[] getActiveMessageEffectIds () {
+    long[] reactionIds, stickerIds;
+    synchronized (dataLock) {
+      reactionIds = activeReactionEffectIds;
+      stickerIds = activeStickerEffectIds;
+    }
+    if (reactionIds == null || reactionIds.length == 0) {
+      return stickerIds != null ? stickerIds : new long[0];
+    }
+    if (stickerIds == null || stickerIds.length == 0) {
+      return reactionIds;
+    }
+    long[] ids = Arrays.copyOf(reactionIds, reactionIds.length + stickerIds.length);
+    System.arraycopy(stickerIds, 0, ids, reactionIds.length, stickerIds.length);
+    return ids;
+  }
+
+  public boolean isMessageEffectActive (long effectId) {
+    if (effectId == 0) {
+      return false;
+    }
+    synchronized (dataLock) {
+      return containsEffectId(activeReactionEffectIds, effectId) || containsEffectId(activeStickerEffectIds, effectId);
+    }
+  }
+
+  private static boolean containsEffectId (@Nullable long[] ids, long effectId) {
+    if (ids != null) {
+      for (long id : ids) {
+        if (id == effectId) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /// TDLib exposes no "get available effects" request: getMessageEffect is what makes ReactionManager load the
+  /// catalogue, and the ids themselves then arrive through updateAvailableMessageEffects.
+  public void requestMessageEffectsLoad () {
+    synchronized (dataLock) {
+      if (messageEffectsLoadRequested || (activeReactionEffectIds != null && activeReactionEffectIds.length > 0) ||
+        (activeStickerEffectIds != null && activeStickerEffectIds.length > 0)) {
+        return;
+      }
+      messageEffectsLoadRequested = true;
+    }
+    send(new TdApi.GetMessageEffect(0), (result, error) -> { });
+  }
+
+  /// [after] runs on the UI thread with the effects the catalogue knows about; an id without an entry is dropped
+  /// rather than shown as an empty row, because TDLib answers getMessageEffect with null for an unknown effect.
+  public void loadMessageEffects (@Nullable RunnableData<List<TGMessageEffect>> after) {
+    long[] ids = getActiveMessageEffectIds();
+    if (ids.length == 0) {
+      if (after != null) {
+        UI.post(() -> after.runWithData(Collections.emptyList()));
+      }
+      return;
+    }
+    TGMessageEffect[] results = new TGMessageEffect[ids.length];
+    AtomicInteger remaining = new AtomicInteger(ids.length);
+    Runnable done = () -> {
+      List<TGMessageEffect> effects = new ArrayList<>(ids.length);
+      for (TGMessageEffect result : results) {
+        if (result != null) {
+          effects.add(result);
+        }
+      }
+      if (after != null) {
+        UI.post(() -> after.runWithData(effects));
+      }
+    };
+    for (int i = 0; i < ids.length; i++) {
+      final int index = i;
+      final long effectId = ids[i];
+      TGMessageEffect cached;
+      synchronized (dataLock) {
+        cached = messageEffects.get(effectId);
+      }
+      if (cached != null) {
+        results[index] = cached;
+        if (remaining.decrementAndGet() == 0) {
+          done.run();
+          return;
+        }
+        continue;
+      }
+      send(new TdApi.GetMessageEffect(effectId), (result, error) -> {
+        TGMessageEffect effect = error != null ? null : TGMessageEffect.from(result);
+        if (effect != null) {
+          synchronized (dataLock) {
+            messageEffects.put(effectId, effect);
+          }
+        }
+        results[index] = effect;
+        if (remaining.decrementAndGet() == 0) {
+          done.run();
+        }
+      });
+    }
+  }
+
   @NonNull
   public String defaultEmojiReaction () {
     synchronized (dataLock) {
@@ -7524,6 +7633,10 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
     animatedTgxEmoji.clear();
     cachedReactions.clear();
     activeEmojiReactions = null;
+    activeReactionEffectIds = null;
+    activeStickerEffectIds = null;
+    messageEffectsLoadRequested = false;
+    messageEffects.clear();
     closeBirthdayUsers = null;
   }
 
@@ -10271,7 +10384,10 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
 
   @TdlibThread
   private void updateAvailableMessageEffects (TdApi.UpdateAvailableMessageEffects update) {
-    // TODO(message-effects)
+    synchronized (dataLock) {
+      this.activeReactionEffectIds = Arrays.copyOf(update.reactionEffectIds, update.reactionEffectIds.length);
+      this.activeStickerEffectIds = Arrays.copyOf(update.stickerEffectIds, update.stickerEffectIds.length);
+    }
   }
 
   @TdlibThread

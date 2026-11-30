@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="TgxMessageEffect">Efecto del mensaje</string>
+  <string name="TgxMessageEffectValue">Efecto del mensaje: %1$s</string>
+  <string name="TgxMessageEffectNone">Ninguno</string>
+</resources>

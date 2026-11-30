@@ -68,6 +68,7 @@ import org.thunderdog.challegram.data.TD;
 import org.thunderdog.challegram.data.TGNetworkStats;
 import org.thunderdog.challegram.data.TGBotStart;
 import org.thunderdog.challegram.data.TGMessage;
+import org.thunderdog.challegram.data.TGMessageEffect;
 import org.thunderdog.challegram.data.TGSwitchInline;
 import org.thunderdog.challegram.data.ThreadInfo;
 import org.thunderdog.challegram.mediaview.MediaViewController;
@@ -9157,6 +9158,70 @@ public class TdlibUi extends Handler {
       }
       return true;
     }, forcedTheme);
+  }
+
+  public interface MessageEffectCallback {
+    void onMessageEffectPicked (long effectId, @Nullable String emoji);
+  }
+
+  /// TDLib only accepts messageEffectId in a User dialog (MessageSendOptions.cpp rejects every other dialog type), and
+  /// a Premium effect is rejected by the server without Premium, so both conditions gate the row before it is offered.
+  public boolean canSetMessageEffect (long chatId) {
+    return !ChatId.isSecret(chatId) && tdlib.chatUserId(chatId) != 0 && tdlib.getActiveMessageEffectIds().length > 0;
+  }
+
+  public void showMessageEffectOptions (ViewController<?> context, long chatId, long currentEffectId, MessageEffectCallback callback, @Nullable ThemeDelegate forcedTheme) {
+    if (!canSetMessageEffect(chatId)) {
+      return;
+    }
+    tdlib.loadMessageEffects(effects -> {
+      if (context.isDestroyed()) {
+        return;
+      }
+      List<TGMessageEffect> usable = new ArrayList<>(effects.size());
+      for (TGMessageEffect effect : effects) {
+        if (!effect.isPremium() || tdlib.hasPremium()) {
+          usable.add(effect);
+        }
+      }
+      if (usable.isEmpty()) {
+        return;
+      }
+      int count = usable.size() + 1;
+      int[] ids = new int[count];
+      String[] titles = new String[count];
+      int[] icons = new int[count];
+      ids[0] = -1;
+      titles[0] = Lang.getString(R.string.TgxMessageEffectNone);
+      icons[0] = currentEffectId == 0 ? R.drawable.baseline_check_24 : R.drawable.baseline_block_24;
+      for (int i = 0; i < usable.size(); i++) {
+        TGMessageEffect effect = usable.get(i);
+        ids[i + 1] = -(i + 2);
+        titles[i + 1] = effect.emoji();
+        icons[i + 1] = effect.id() == currentEffectId ? R.drawable.baseline_check_24 : 0;
+      }
+      context.showOptions(Lang.getString(R.string.TgxMessageEffect), ids, titles, null, icons, (v, optionId) -> {
+        int index = -optionId - 1;
+        if (index == 0) {
+          callback.onMessageEffectPicked(0, null);
+        } else if (index >= 1 && index < count) {
+          TGMessageEffect effect = usable.get(index - 1);
+          callback.onMessageEffectPicked(effect.id(), effect.emoji());
+        }
+        return true;
+      }, forcedTheme);
+    });
+  }
+
+  /// [effectId] must be attached after every Td.newSendOptions(options, …) call of the path: that overload rebuilds
+  /// the object and keeps only suggested post, notification, background, sticker-set order and scheduling state.
+  /// This method writes the field in place and is expected to sit immediately before the request is sent.
+  public static TdApi.MessageSendOptions withMessageEffect (@Nullable TdApi.MessageSendOptions options, long effectId) {
+    TdApi.MessageSendOptions result = options != null ? options : Td.newSendOptions();
+    if (effectId != 0) {
+      result.effectId = effectId;
+    }
+    return result;
   }
 
   public boolean showScheduleOptions (ViewController<?> context, long chatId, boolean needSendWithoutSound, SimpleSendCallback callback, @Nullable TdApi.MessageSendOptions defaultSendOptions, @Nullable ThemeDelegate forcedTheme) {

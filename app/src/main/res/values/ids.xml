@@ -890,6 +890,7 @@
   <item type="id" name="btn_sendScheduled1Yr" />
   <item type="id" name="btn_sendScheduledCustom" />
   <item type="id" name="btn_sendScheduleRepeat" />
+  <item type="id" name="btn_sendEffect" />
   <item type="id" name="btn_messageRepeat" />
   <item type="id" name="btn_expireIn12h" />
   <item type="id" name="btn_expireIn2d" />
