@@ -2,14 +2,14 @@
 
 ## Estado actual
 - Rama: feature/official-flows
-- Commit de producto de beta.401: `2646d11437c5213877ceb66e15959fdbcbc57f97`; el commit de documentación va después sin mover el tag.
-- Último release publicado: beta.401 (prerelease, arm64-v8a y x64); ver sección «Lote publicado beta.401».
-- URL release: https://github.com/webr0m/Telegram-X/releases/tag/beta.401
+- Commit de producto de beta.402: `bd21fdacac19411303ae6e70f9b5148c10587cd8`; el commit de documentación va después sin mover el tag.
+- Último release publicado: beta.402 (prerelease, arm64-v8a y x64); ver sección «Lote publicado beta.402».
+- URL release: https://github.com/webr0m/Telegram-X/releases/tag/beta.402
 - Canal de actualizaciones: GitHub Releases de `webr0m/Telegram-X`, incluyendo prereleases; la configuración queda en `local.properties` y `BuildConfig`.
-- Trabajo entregado: inventario cerrado de mensajes no compatibles, 109 rutas explícitas de `MessageContent`, resúmenes semánticos con privacidad, pago nativo sólo cuando TDLib lo permite, Instant View 36/36 PageBlocks y 31/31 RichTexts, `CopyText` inline, regalos firmados de marketplace, encuestas de una opción, cumpleaños cercanos y selector inline tolerante a fallos.
-- Fecha de entrega: 2026-11-29.
-- Revisiones publicadas: beta.397 corrige mensajes estructurados/RichText/Instant View; beta.398 añade mensaje y visibilidad a regalos de reventa; beta.399 admite encuestas y quizzes de una opción; beta.400 incorpora cumpleaños cercanos; beta.401 aísla fallos del selector inline.
-- Siguiente trabajo autorizado: integrar y publicar cada mejora del orden recomendado, empezando por el calendario de mensajes del chat.
+- Trabajo entregado: inventario cerrado de mensajes no compatibles, 109 rutas explícitas de `MessageContent`, resúmenes semánticos con privacidad, pago nativo sólo cuando TDLib lo permite, Instant View 36/36 PageBlocks y 31/31 RichTexts, `CopyText` inline, regalos firmados de marketplace, encuestas de una opción, cumpleaños cercanos, selector inline tolerante a fallos y calendario de mensajes del chat.
+- Fecha de entrega: 2026-11-30 (UTC).
+- Revisiones publicadas: beta.397 corrige mensajes estructurados/RichText/Instant View; beta.398 añade mensaje y visibilidad a regalos de reventa; beta.399 admite encuestas y quizzes de una opción; beta.400 incorpora cumpleaños cercanos; beta.401 aísla fallos del selector inline; beta.402 añade el calendario de mensajes accesible.
+- Siguiente trabajo autorizado: seguir el orden recomendado, publicando una beta por mejora cerrada; el siguiente flujo es fact checks.
 - Cambios pendientes locales no relacionados: submódulos app/jni/tgvoip/... y app/thirdparty/androidx-media/..., más gradle/wrapper/gradle-wrapper.jar. No tocarlos.
 
 ## Corrección del actualizador (2026-11-28, publicada en beta.395)
@@ -268,11 +268,27 @@ Notas sobre candidatos:
 
 ## Recomendación para continuar
 
-Prioridad inmediata: continuar el orden de integración autorizado, publicando una beta por mejora cerrada. El selector inline ya quedó cerrado en beta.401; seguir con el calendario de mensajes, fact checks, bienvenidas, repetición, efectos y passkeys.
+Prioridad inmediata: continuar el orden de integración autorizado, publicando una beta por mejora cerrada. El calendario de mensajes quedó cerrado y publicado en beta.402; seguir con fact checks, bienvenidas, repetición, efectos y passkeys.
 
 1. Selector inline: completado y publicado en beta.401; parsing aislado, progreso terminado, parciales en paginación, vigencia por generación/bot/chat/query, respaldo de bots y limpieza segura del compositor.
-2. Calendario de mensajes: siguiente flujo; requiere una pantalla nueva con rejilla mensual, días marcados, navegación y salto al mensaje representativo. `GetChatMessageCalendar` no admite hilos/temas de foro ni filtros de menciones/reacciones/encuestas sin leer.
+2. Calendario de mensajes: completado y publicado en beta.402; rejilla mensual accesible, conteos por día, paginación `GetChatHistory` con frontera inclusiva deduplicada, cancelación por generación y reintento.
 3. Mantener pendientes las pruebas TalkBack y la instalación automática completa; las comprobaciones estáticas y el smoke de arranque no las sustituyen.
+
+## Lote publicado beta.402 (2026-11-30 UTC)
+
+- Alcance: calendario de mensajes del chat, una pantalla nueva accesible. Cinco ficheros de producto, 780 inserciones y 0 eliminaciones; ningún submódulo ni `gradle-wrapper.jar` entraron en el commit.
+- `ui/MessageCalendarController.java` (nuevo) pagina el historial con `GetChatHistory (chatId, fromMessageId, 0, 100, false)` — TDLib rechaza el filtro vacío que exigiría `GetChatMessageCalendar`, y los filtros parciales omitirían tipos de mensaje — con 20 páginas automáticas por carga, timeout de 15 s, cancelación por generación más identidad de handler, y cursor = mensaje válido más antiguo. La frontera inclusiva de `GetChatHistory` no se cuenta dos veces: `message.id < fromMessageId`.
+- `ui/MessageCalendarView.java` (nuevo) fija la rejilla a 6×7 celdas con claves de día `YYYYMMDD` y de mes `YYYYMM` calculadas en UTC sobre un `utcTimeOffset` constante (sin DST), mes de apertura anclado a la página más reciente sólo si el usuario no navegó, y cada día como vista enfocable de 48 dp con estado seleccionado y semántica `Button` cuando actúa; las filas usan `IMPORTANT_FOR_ACCESSIBILITY_NO` para no ocultar a los hijos.
+- `ui/MessagesController.java` expone la entrada en el desbordamiento sólo en chats normales: fuera de hilos, temas de foro, chats secretos, registro de eventos, previews, programados y listas ocultas/vacías. `ids.xml` añade cinco ids y `strings.xml` doce cadenas, incluido el plural `MessageCalendarMessages_one/_other`.
+- Regresiones reproducibles: `D:/Descargas/tgx update/tgx-message-calendar-regressions.py`, 31/31 invariantes estáticas más 89 afirmaciones JVM (52 de aritmética de fecha, cobertura y fusión; 37 de paginación, fronteras y errores) extraídas de los métodos reales del controlador; registro `D:/Descargas/tgx update/verify-beta-402-message-calendar-history.log`.
+- Compilación: cinco sabores en serie con `--no-parallel --max-workers=1` → `BUILD SUCCESSFUL in 1m 34s` y 0 líneas `error:` (`D:/Descargas/tgx update/build-beta-402-five-flavors-final.log`). ARM64 `BUILD SUCCESSFUL in 1m 3s`, x64 `BUILD SUCCESSFUL in 52s`.
+- APK ARM64: 99.924.207 bytes; SHA-256 `acf9627a1fdbdc8abec7c4a1c8b4b499db85b527f291c157764fee0f265e3ab0`. APK x64: 107.077.330 bytes; SHA-256 `1b096b3e632a7a5eb454bbbeb26336d2c19d2813a8154d3c2a34dd72c247bfe4`. Ambos con 41.067 clases DEX, ABI correcta, alineación y firma V2 verificadas contra el certificado debug `6e9530ff0d13b296292dad593eb82770c5bc25147a05e6bb32a7afca36adf15f`; informe `D:/Descargas/tgx update/tgx-beta-1834-402-release/verification.json`.
+- Tag anotado `beta.402`: objeto `b209cf56cfaafcf0b880891c096892fbc6df7310`, target `bd21fdacac19411303ae6e70f9b5148c10587cd8`. La documentación va en un commit posterior sin moverlo.
+- Release: <https://github.com/webr0m/Telegram-X/releases/tag/beta.402> (prerelease), publicada el `2026-11-30T01:04:47Z`; dos assets `uploaded` con tamaños y digests remotos cotejados en `D:/Descargas/tgx update/tgx-beta-1834-402-release/remote-verification.json`.
+- Actualizador beta.401→beta.402: 9/9 invariantes de release/asset para ARM64 y x64; registro `D:/Descargas/tgx update/verify-beta-402-update-selection.log`.
+- Dispositivo: smoke x64 en `emulator-5554`, `install -r` → `Success`, PID 6171 vivo a los 15 segundos, `MainActivity` reanudada, `AuthorizationStateReady`, sin excepción fatal y 0 entradas nuevas en el búfer `crash`. Sin capturas ni interacción con la lista de chats; informe `D:/Descargas/tgx update/tgx-beta-1834-402-device/verification.json`.
+- Portón de lentes: `== lentes en el corpus 58 · excluidos 1 · con puertas rojas 11 · fallos 0` (`D:/Descargas/tgx update/verify-beta-402-full-gate-final.log`). La sonda de citas había quedado en 56 huérfanas por deriva de líneas; `D:/Descargas/tgx update/fix-beta-402-citations.py` reancló 84 números contra el árbol vivo y `tgx-citation-probe.py --claims` cerró en `156 ok · 103 no reclamada · 0 huérfana · 0 floja` (`D:/Descargas/tgx update/verify-beta-402-claims-final.log`).
+- Límites honestos: la validación funcional en una conversación real y TalkBack siguen pendientes — el smoke no abre pantallas Mini App ni chat; la altura del día es fija (48 dp) pero el ancho se reparte entre siete columnas, así que una pantalla muy estrecha puede quedar por debajo de ese mínimo; y el calendario recorre el historial sin filtros, por lo que en chats muy largos la primera pintura depende de las 20 páginas automáticas y ofrece continuación manual.
 
 ## Lote publicado beta.401 (2026-11-29)
 
