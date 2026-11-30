@@ -2423,6 +2423,14 @@ public class MessagesManager implements Client.ResultHandler, MessagesSearchMana
     }
   }
 
+  public void updateMessageFactCheck (long messageId, @Nullable TdApi.FactCheck factCheck) {
+    int index = adapter.indexOfMessageContainer(messageId);
+    if (index != -1) {
+      TGMessage message = adapter.getItem(index);
+      handleMessageChange(message, index, messageId, message.setFactCheck(messageId, factCheck));
+    }
+  }
+
   public void updateMessageIsPinned (long messageId, boolean isPinned) {
     int index = adapter.indexOfMessageContainer(messageId);
     if (index != -1 && adapter.getItem(index).setIsPinned(messageId, isPinned)) {
@@ -3983,6 +3991,20 @@ public class MessagesManager implements Client.ResultHandler, MessagesSearchMana
     tdlib.ui().post(() -> {
       if (loader.getChatId() == chatId) {
         updateMessageInteractionInfo(messageId, interactionInfo);
+      }
+    });
+  }
+
+  @Override
+  public void onMessageFactCheckChanged (long chatId, long messageId, @Nullable TdApi.FactCheck factCheck) {
+    int sentMessageIndex = indexOfSentMessage(chatId, messageId);
+    if (sentMessageIndex != -1) {
+      sentMessages.get(sentMessageIndex).factCheck = factCheck;
+      return;
+    }
+    tdlib.ui().post(() -> {
+      if (loader.getChatId() == chatId) {
+        updateMessageFactCheck(messageId, factCheck);
       }
     });
   }

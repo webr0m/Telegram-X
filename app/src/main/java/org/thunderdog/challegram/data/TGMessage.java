@@ -1294,6 +1294,8 @@ public abstract class TGMessage implements InvalidateContentProvider, TdlibDeleg
     this.forumContentWidth = forumContentWidth;
     // endregion
 
+    applyFactCheckFooter();
+
     if (useBubbles()) {
       pRealContentX = computeBubbleLeft();
       // region @MadeByLLM("gpt-6-astra", id = "forum-topics", ref = "PR #1095")
@@ -7636,6 +7638,98 @@ public abstract class TGMessage implements InvalidateContentProvider, TdlibDeleg
     trimmedFooterTitleWidth = (int) U.measureText(footerTitle, textPaint);
   }
 
+  // Fact check
+
+  @Nullable
+  public final TdApi.FactCheck factCheck () {
+    return msg.factCheck;
+  }
+
+  public final boolean hasFactCheck () {
+    return FactCheckUtil.isDisplayable(msg.factCheck);
+  }
+
+  private boolean footerIsFactCheck;
+  private String factCheckFooterTitle;
+  private String factCheckFooterText;
+
+  /// The note is drawn, so screen readers get it through the content description instead
+  @Nullable
+  public final String factCheckContentDescription () {
+    TdApi.FactCheck factCheck = msg.factCheck;
+    if (!FactCheckUtil.isDisplayable(factCheck)) {
+      return null;
+    }
+    return FactCheckUtil.contentDescription(buildFactCheckTitle(factCheck), factCheck.text.text);
+  }
+
+  private static String buildFactCheckTitle (TdApi.FactCheck factCheck) {
+    return FactCheckUtil.buildTitle(Lang.getString(R.string.MessageFactCheck), FactCheckUtil.countryDisplayName(factCheck.countryCode, Lang.locale()));
+  }
+
+  /// @return true when the footer needs to be measured again
+  private boolean applyFactCheckFooter () {
+    TdApi.FactCheck factCheck = msg.factCheck;
+    if (!FactCheckUtil.isDisplayable(factCheck)) {
+      if (!footerIsFactCheck) {
+        return false;
+      }
+      footerIsFactCheck = false;
+      factCheckFooterTitle = null;
+      factCheckFooterText = null;
+      footerTitle = null;
+      footerText = null;
+      return true;
+    }
+    // Event log messages already own the footer slot and keep it
+    if (footerTitle != null && !footerIsFactCheck) {
+      return false;
+    }
+    String text = factCheck.text.text;
+    String title = buildFactCheckTitle(factCheck);
+    if (title.equals(factCheckFooterTitle) && text.equals(factCheckFooterText)) {
+      return false;
+    }
+    factCheckFooterTitle = title;
+    factCheckFooterText = text;
+    footerIsFactCheck = true;
+    setFooter(title, text, factCheck.text.entities);
+    return true;
+  }
+
+  public int setFactCheck (long messageId, @Nullable TdApi.FactCheck factCheck) {
+    boolean affectsFooter;
+    synchronized (this) {
+      int i = indexOfMessageInternal(messageId);
+      if (i >= 0) {
+        TdApi.Message combined = combinedMessages.get(i);
+        if (FactCheckUtil.equalsTo(combined.factCheck, factCheck)) {
+          return MESSAGE_NOT_CHANGED;
+        }
+        combined.factCheck = factCheck;
+        affectsFooter = combined == msg;
+      } else if (i == MESSAGE_INDEX_SELF) {
+        if (FactCheckUtil.equalsTo(msg.factCheck, factCheck)) {
+          return MESSAGE_NOT_CHANGED;
+        }
+        msg.factCheck = factCheck;
+        affectsFooter = true;
+      } else {
+        return MESSAGE_NOT_CHANGED;
+      }
+      if (!affectsFooter || (flags & FLAG_LAYOUT_BUILT) == 0) {
+        return affectsFooter ? MESSAGE_INVALIDATED : MESSAGE_NOT_CHANGED;
+      }
+      if (!applyFactCheckFooter()) {
+        return MESSAGE_INVALIDATED;
+      }
+    }
+    int oldHeight = getHeight();
+    buildFooter();
+    height = computeHeight();
+    return getHeight() == oldHeight ? MESSAGE_INVALIDATED : MESSAGE_CHANGED;
+  }
+
   // Color Sets
 
   private TextColorSet pick (TextColorSets.Regular regular, TextColorSets.BubbleOut bubbleOut, TextColorSets.BubbleIn bubbleIn) {
@@ -7893,6 +7987,12 @@ public abstract class TGMessage implements InvalidateContentProvider, TdlibDeleg
       String date = genDate();
       if (this.date == null || !this.date.equals(date)) {
         setDate(date);
+        updated = true;
+      }
+    }
+    if (hasFactCheck() || footerIsFactCheck) {
+      if (applyFactCheckFooter()) {
+        buildFooter();
         updated = true;
       }
     }

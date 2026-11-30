@@ -915,6 +915,7 @@
   <string name="MessageCalendarLoadEarlier">Load earlier messages</string>
   <string name="MessageCalendarLoadError">Could not load messages. Tap to retry.</string>
   <string name="MessageCalendarLoadEarlierError">Could not load earlier messages. Loaded days are preserved. Tap to retry.</string>
+  <string name="MessageFactCheck">Fact check</string>
   <string name="NoChats">You have no chats</string>
   <string name="NoContacts">No contacts to display</string>
   <string name="ChannelOwner">Owner</string>

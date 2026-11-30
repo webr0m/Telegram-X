@@ -488,6 +488,17 @@ public class MessageView extends SparseDrawableView implements Destroyable, Draw
         info.setContentDescription(sender + ": " + preview);
       }
     }
+    if (msg != null) {
+      String factCheck = msg.factCheckContentDescription();
+      if (factCheck != null) {
+        CharSequence current = info.getContentDescription();
+        if (current == null) {
+          info.setContentDescription(factCheck);
+        } else if (current.toString().indexOf(factCheck) < 0) {
+          info.setContentDescription(current + "\n" + factCheck);
+        }
+      }
+    }
   }
 
   @Override public boolean performAccessibilityAction (int action, Bundle arguments) {

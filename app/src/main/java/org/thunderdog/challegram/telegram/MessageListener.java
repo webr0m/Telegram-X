@@ -33,6 +33,7 @@ public interface MessageListener {
   default void onMessageInteractionInfoChanged (long chatId, long messageId, @Nullable TdApi.MessageInteractionInfo interactionInfo) { }
   default void onMessageUnreadPollVotesChanged (long chatId, long messageId, boolean hasUnreadPollVote, int unreadPollVoteCount) { }
   default void onMessageUnreadReactionsChanged (long chatId, long messageId, @Nullable TdApi.UnreadReaction[] unreadReactions, int unreadReactionCount) { }
+  default void onMessageFactCheckChanged (long chatId, long messageId, @Nullable TdApi.FactCheck factCheck) { }
   default void onMessagesDeleted (long chatId, long[] messageIds) { }
   default void onMessagesDeleted (long chatId, long[] messageIds, boolean fromCache) {
     onMessagesDeleted(chatId, messageIds);
