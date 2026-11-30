@@ -7095,4 +7095,19 @@
   <string name="TgxHideCloseBirthdays">Hide for 24 hours</string>
   <string name="TgxHideCloseBirthdaysConfirm">Hide close birthdays for 24 hours? They will be shown again automatically after this period.</string>
   <string name="TgxCloseBirthdaysHidden">Close birthdays hidden for 24 hours.</string>
+  <string name="TgxWelcomeMessages">Welcome messages</string>
+  <string name="TgxWelcomeMessagesHint">New members receive these messages automatically when they join the chat.</string>
+  <string name="TgxWelcomeMessagesEmpty">No welcome messages yet.</string>
+  <string name="TgxWelcomeMessagesLoadFailed">Could not load the welcome messages of this chat.</string>
+  <string name="TgxWelcomeMessagesSetUp">Already set up</string>
+  <string name="TgxWelcomeMessageUntitled">Welcome message</string>
+  <string name="TgxWelcomeMessageDraft">Type the message new members will receive</string>
+  <string name="TgxWelcomeMessageAdd">Add a welcome message</string>
+  <string name="TgxWelcomeMessageEdit">Edit message</string>
+  <string name="TgxWelcomeMessageDelete">Delete message</string>
+  <string name="TgxWelcomeMessageDeleteAll">Delete all</string>
+  <string name="TgxWelcomeMessageDeleteConfirm">Delete this welcome message?</string>
+  <string name="TgxWelcomeMessageDeleteAllConfirm">Delete all welcome messages of this chat?</string>
+  <string name="TgxWelcomeMessageLimit">Up to %1$s welcome messages can be set up in this chat.</string>
+  <string name="TgxWelcomeMessageEmpty">Enter the text of the message.</string>
 </resources>

@@ -1095,6 +1095,14 @@ public class TdlibListeners {
     );
   }
 
+  // updateChatWelcomeMessages
+
+  void updateChatWelcomeMessages (TdApi.UpdateChatWelcomeMessages update) {
+    runChatUpdate(update.chatId, listener ->
+      listener.onChatWelcomeMessagesChanged(update.chatId, update.messages)
+    );
+  }
+
   // updateChatHasProtectedContent
 
   void updateChatHasProtectedContent (TdApi.UpdateChatHasProtectedContent update) {

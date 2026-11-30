@@ -1756,5 +1756,13 @@
   <item type="id" name="btn_miniAppPayments" />
   <item type="id" name="controller_miniAppReceipt" />
   <item type="id" name="controller_miniAppPaymentHistory" />
+  <item type="id" name="controller_tgxWelcomeMessages" />
+  <item type="id" name="btn_welcomeMessages" />
+  <item type="id" name="btn_tgxWelcomeSelect" />
+  <item type="id" name="btn_tgxWelcomeReload" />
+  <item type="id" name="btn_tgxWelcomeAdd" />
+  <item type="id" name="btn_tgxWelcomeEdit" />
+  <item type="id" name="btn_tgxWelcomeDelete" />
+  <item type="id" name="btn_tgxWelcomeDeleteAll" />
 </resources>
 <!-- endregion -->

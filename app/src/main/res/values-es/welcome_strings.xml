@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="TgxWelcomeMessages">Mensajes de bienvenida</string>
+  <string name="TgxWelcomeMessagesHint">Los nuevos miembros reciben estos mensajes automáticamente cuando se unen al chat.</string>
+  <string name="TgxWelcomeMessagesEmpty">Todavía no hay mensajes de bienvenida.</string>
+  <string name="TgxWelcomeMessagesLoadFailed">No se pudieron cargar los mensajes de bienvenida de este chat.</string>
+  <string name="TgxWelcomeMessagesSetUp">Ya configurados</string>
+  <string name="TgxWelcomeMessageUntitled">Mensaje de bienvenida</string>
+  <string name="TgxWelcomeMessageDraft">Escribe el mensaje que recibirán los nuevos miembros</string>
+  <string name="TgxWelcomeMessageAdd">Añadir un mensaje de bienvenida</string>
+  <string name="TgxWelcomeMessageEdit">Editar mensaje</string>
+  <string name="TgxWelcomeMessageDelete">Eliminar mensaje</string>
+  <string name="TgxWelcomeMessageDeleteAll">Eliminar todos</string>
+  <string name="TgxWelcomeMessageDeleteConfirm">¿Eliminar este mensaje de bienvenida?</string>
+  <string name="TgxWelcomeMessageDeleteAllConfirm">¿Eliminar todos los mensajes de bienvenida de este chat?</string>
+  <string name="TgxWelcomeMessageLimit">Se pueden configurar hasta %1$s mensajes de bienvenida en este chat.</string>
+  <string name="TgxWelcomeMessageEmpty">Escribe el texto del mensaje.</string>
+</resources>

@@ -2765,6 +2765,19 @@ public class ProfileController extends ViewController<ProfileController.Args> im
             loadStickerSetTitle(setId, itemId);
             view.setData(R.string.LoadingInformation);
           }
+        } else if (itemId == R.id.btn_welcomeMessages) {
+          TdApi.WelcomeMessage[] loaded = tdlib.welcomeMessages(chat.id);
+          if (loaded != null) {
+            if (loaded.length > 0) {
+              view.setData(Lang.formatNumber(loaded.length));
+            } else {
+              view.setData(R.string.TapToSetup);
+            }
+          } else {
+            TdApi.Chat cachedChat = tdlib.chat(chat.id);
+            view.setData(cachedChat != null && cachedChat.hasWelcomeMessages ?
+              R.string.TgxWelcomeMessagesSetUp : R.string.TapToSetup);
+          }
         } else if (itemId == R.id.btn_unrestrictBoostCount) {
           int value = supergroupFull != null ? supergroupFull.unrestrictBoostCount : 0;
           if (value == 0) {
@@ -5516,6 +5529,12 @@ public class ProfileController extends ViewController<ProfileController.Args> im
       added = true;
     }
 
+    if (tdlib.canSendWelcomeMessages(chat.id)) {
+      items.add(new ListItem(added ? ListItem.TYPE_SEPARATOR_FULL : ListItem.TYPE_SHADOW_TOP));
+      items.add(new ListItem(ListItem.TYPE_VALUED_SETTING, R.id.btn_welcomeMessages, 0, R.string.TgxWelcomeMessages));
+      added = true;
+    }
+
     if (mode == Mode.EDIT_CHANNEL && supergroup != null && tdlib.canChangeInfo(chat)) {
       items.add(new ListItem(added ? ListItem.TYPE_SEPARATOR_FULL : ListItem.TYPE_SHADOW_TOP));
       items.add(new ListItem(ListItem.TYPE_VALUED_SETTING, R.id.btn_channelCustomEmojiSet, 0, R.string.CustomEmojiSet));
@@ -6432,6 +6451,8 @@ public class ProfileController extends ViewController<ProfileController.Args> im
       }));
     } else if (viewId == R.id.btn_groupStickerSet) {
       openStickerSetPicker(false);
+    } else if (viewId == R.id.btn_welcomeMessages) {
+      navigateTo(new WelcomeMessagesController(context, tdlib, chat.id));
     } else if (viewId == R.id.btn_channelCustomEmojiSet) {
       openStickerSetPicker(true);
     } else if (viewId == R.id.btn_channelType) {
@@ -8317,6 +8338,24 @@ public class ProfileController extends ViewController<ProfileController.Args> im
     runOnUiThreadOptional(() -> {
       if (chat.id == chatId && baseAdapter != null) {
         updateValuedItem(R.id.btn_chatPermissions);
+      }
+    });
+  }
+
+  @Override
+  public void onChatWelcomeMessagesChanged (long chatId, TdApi.WelcomeMessage[] messages) {
+    updateWelcomeMessagesRow(chatId);
+  }
+
+  @Override
+  public void onChatHasWelcomeMessagesChanged (long chatId, boolean hasWelcomeMessages) {
+    updateWelcomeMessagesRow(chatId);
+  }
+
+  private void updateWelcomeMessagesRow (long chatId) {
+    runOnUiThreadOptional(() -> {
+      if (chat.id == chatId && baseAdapter != null) {
+        updateValuedItem(R.id.btn_welcomeMessages);
       }
     });
   }

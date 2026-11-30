@@ -943,6 +943,7 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
         ownedGramAmount = null;
         quickReplyShortcuts.clear();
         quickReplyMessages.clear();
+        welcomeMessagesByChat.clear();
         activeGiftAuctions = new TdApi.GiftAuctionState[0];
         savedMessagesTopics.clear();
         savedMessagesTags.clear();
@@ -7789,8 +7790,14 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
     }
   }
 
+  @TdlibThread
   private void updateChatWelcomeMessages (TdApi.UpdateChatWelcomeMessages update) {
-    // TODO?
+    if (update.messages != null) {
+      welcomeMessagesByChat.put(update.chatId, update.messages);
+    } else {
+      welcomeMessagesByChat.remove(update.chatId);
+    }
+    listeners.updateChatWelcomeMessages(update);
   }
 
   private void updateMessageSendSucceeded (TdApi.UpdateMessageSendSucceeded update) {
@@ -8099,6 +8106,20 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
     quickReplyShortcuts.remove(update.shortcutId);
     quickReplyMessages.remove(update.shortcutId);
     notifyQuickReplyListeners();
+  }
+
+  // Updates: WELCOME MESSAGES
+
+  private final java.util.concurrent.ConcurrentHashMap<Long, TdApi.WelcomeMessage[]> welcomeMessagesByChat =
+    new java.util.concurrent.ConcurrentHashMap<>();
+
+  /** @return the last known welcome messages of a chat, or null when they were never loaded */
+  public @Nullable TdApi.WelcomeMessage[] welcomeMessages (long chatId) {
+    return welcomeMessagesByChat.get(chatId);
+  }
+
+  public int welcomeMessageCountMax () {
+    return options.welcomeMessageCountMax;
   }
 
   // Updates: CHATS
@@ -11647,6 +11668,22 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
         case TdApi.ChatMemberStatusLeft.CONSTRUCTOR:
         case TdApi.ChatMemberStatusBanned.CONSTRUCTOR:
         case TdApi.ChatMemberStatusMember.CONSTRUCTOR:
+          break;
+      }
+    }
+    return false;
+  }
+
+  /** Welcome messages are an administrator-only feature: no default chat permission grants them. */
+  public boolean canSendWelcomeMessages (long chatId) {
+    TdApi.ChatMemberStatus status = chatStatus(chatId);
+    if (status != null) {
+      switch (status.getConstructor()) {
+        case TdApi.ChatMemberStatusCreator.CONSTRUCTOR:
+          return true;
+        case TdApi.ChatMemberStatusAdministrator.CONSTRUCTOR:
+          return ((TdApi.ChatMemberStatusAdministrator) status).rights.canSendWelcomeMessages;
+        default:
           break;
       }
     }
