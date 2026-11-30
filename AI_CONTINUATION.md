@@ -2,14 +2,14 @@
 
 ## Estado actual
 - Rama: feature/official-flows
-- Commit de producto de beta.402: `bd21fdacac19411303ae6e70f9b5148c10587cd8`; el commit de documentación va después sin mover el tag.
-- Último release publicado: beta.402 (prerelease, arm64-v8a y x64); ver sección «Lote publicado beta.402».
-- URL release: https://github.com/webr0m/Telegram-X/releases/tag/beta.402
+- Commit de producto de beta.403: `9dde3283e7a17c595dadf29627405badbb6d2c27`; el commit de documentación va después sin mover el tag.
+- Último release publicado: beta.403 (prerelease, arm64-v8a y x64); ver sección «Lote publicado beta.403».
+- URL release: https://github.com/webr0m/Telegram-X/releases/tag/beta.403
 - Canal de actualizaciones: GitHub Releases de `webr0m/Telegram-X`, incluyendo prereleases; la configuración queda en `local.properties` y `BuildConfig`.
-- Trabajo entregado: inventario cerrado de mensajes no compatibles, 109 rutas explícitas de `MessageContent`, resúmenes semánticos con privacidad, pago nativo sólo cuando TDLib lo permite, Instant View 36/36 PageBlocks y 31/31 RichTexts, `CopyText` inline, regalos firmados de marketplace, encuestas de una opción, cumpleaños cercanos, selector inline tolerante a fallos y calendario de mensajes del chat.
+- Trabajo entregado: inventario cerrado de mensajes no compatibles, 109 rutas explícitas de `MessageContent`, resúmenes semánticos con privacidad, pago nativo sólo cuando TDLib lo permite, Instant View 36/36 PageBlocks y 31/31 RichTexts, `CopyText` inline, regalos firmados de marketplace, encuestas de una opción, cumpleaños cercanos, selector inline tolerante a fallos, calendario de mensajes del chat y fact checks inline.
 - Fecha de entrega: 2026-11-30 (UTC).
-- Revisiones publicadas: beta.397 corrige mensajes estructurados/RichText/Instant View; beta.398 añade mensaje y visibilidad a regalos de reventa; beta.399 admite encuestas y quizzes de una opción; beta.400 incorpora cumpleaños cercanos; beta.401 aísla fallos del selector inline; beta.402 añade el calendario de mensajes accesible.
-- Siguiente trabajo autorizado: seguir el orden recomendado, publicando una beta por mejora cerrada; el siguiente flujo es fact checks.
+- Revisiones publicadas: beta.397 corrige mensajes estructurados/RichText/Instant View; beta.398 añade mensaje y visibilidad a regalos de reventa; beta.399 admite encuestas y quizzes de una opción; beta.400 incorpora cumpleaños cercanos; beta.401 aísla fallos del selector inline; beta.402 añade el calendario de mensajes accesible; beta.403 muestra los fact checks de Telegram bajo el texto del mensaje.
+- Siguiente trabajo autorizado: seguir el orden recomendado, publicando una beta por mejora cerrada; el siguiente flujo es bienvenidas.
 - Cambios pendientes locales no relacionados: submódulos app/jni/tgvoip/... y app/thirdparty/androidx-media/..., más gradle/wrapper/gradle-wrapper.jar. No tocarlos.
 
 ## Corrección del actualizador (2026-11-28, publicada en beta.395)
@@ -268,11 +268,30 @@ Notas sobre candidatos:
 
 ## Recomendación para continuar
 
-Prioridad inmediata: continuar el orden de integración autorizado, publicando una beta por mejora cerrada. El calendario de mensajes quedó cerrado y publicado en beta.402; seguir con fact checks, bienvenidas, repetición, efectos y passkeys.
+Prioridad inmediata: continuar el orden de integración autorizado, publicando una beta por mejora cerrada. Los fact checks quedaron cerrados y publicados en beta.403; seguir con bienvenidas, repetición, efectos y passkeys.
 
-1. Selector inline: completado y publicado en beta.401; parsing aislado, progreso terminado, parciales en paginación, vigencia por generación/bot/chat/query, respaldo de bots y limpieza segura del compositor.
-2. Calendario de mensajes: completado y publicado en beta.402; rejilla mensual accesible, conteos por día, paginación `GetChatHistory` con frontera inclusiva deduplicada, cancelación por generación y reintento.
+1. Calendario de mensajes: completado y publicado en beta.402; rejilla mensual accesible, conteos por día, paginación `GetChatHistory` con frontera inclusiva deduplicada, cancelación por generación y reintento.
+2. Fact checks: completado y publicado en beta.403; el update deja de descartarse, la nota se pinta en el pie de la burbuja, el país sólo aparece si es nombrable y el lector de pantalla la recibe por descripción de contenido.
 3. Mantener pendientes las pruebas TalkBack y la instalación automática completa; las comprobaciones estáticas y el smoke de arranque no las sustituyen.
+
+## Lote publicado beta.403 (2026-11-30 UTC)
+
+- Alcance: fact checks de mensajes en la propia burbuja. Nueve ficheros de producto, 297 inserciones y 1 eliminación; ningún submódulo ni `gradle-wrapper.jar` entraron en el commit.
+- `data/FactCheckUtil.java` (nuevo, :26) concentra lo único que decide qué se pinta: texto mostrable, normalización del código de país, nombre legible y la igualdad que autoriza un rebuilt. Se descarta el código en lugar de adivinarlo, porque TDLib lo define como ISO 3166-1 alpha-2 y un `ZZ` suelto no comunica nada.
+- `telegram/Tdlib.java:7938` era `// TODO`: el update se descartaba en silencio. Ahora reenvía a `TdlibListeners.updateMessageFactCheck` (`:881`), que parchea las copias de `pendingMessages` con la clave `chatId + "_" + messageId` —la misma forma que fija `updateMessageIsPinned`— y reparte por `runMessageUpdate` hacia el no-op de `telegram/MessageListener.java:36`.
+- `component/chat/MessagesManager.java:3999` actualiza `sentMessages` y, sólo si el chat cargado coincide, hace refresh por `updateMessageFactCheck` (`:2426`) y `handleMessageChange`; no llama a `invalidateViewAt`, para no duplicar el camino de rebind.
+- `data/TGMessage.java:7671` reutiliza el pie existente (`setFooter`) en vez de abrir geometría nueva: el footer ya participa en `computeBubbleWidth`, `computeBubbleHeight` y `computeHeight`, y los mensajes de registro de eventos conservan su slot. `:1297` lo aplica dentro de `buildLayout` tras la guarda de ancho, y `setFactCheck` (`:7700`) sólo mide de nuevo si el layout estaba construido y el contenido difiere; en un álbum mandatorio manda el representante (`affectsFooter = combined == msg`).
+- Accesibilidad: la nota se dibuja en canvas y `ContentPreview` no incluye pies, así que `component/chat/MessageView.java:492` la añade a la descripción de contenido del nodo, de forma idempotente ante reinicializaciones. `values/strings.xml` aporta `MessageFactCheck` y `values-es/message_strings.xml` la traducción, con el convenio de nombres `<dominio>_strings.xml` que ya usa la carpeta.
+- Regresiones reproducibles: `D:/Descargas/tgx update/tgx-fact-check-regressions.py` → `== TOTAL 45/45 static checks; JVM assertions passed`, con 38 afirmaciones JVM que compilan `FactCheckUtil.java` tal cual está en el árbol contra un `TdApi` mínimo. El control `--red` (`== TOTAL 3/3 seeds detected by their own predicate`) siembra tres roturas en memoria y las mide con el mismo predicado de la comprobación verde: update vuelto a descartar, `buildLayout` sin aplicar el pie, y pie medido sin reconstruir.
+- Entorno corregido durante el lote: `tgx-forum-topic-retry-regressions.py` estaba rojo por culpa del lente, no del árbol — `kotlin_jar()` devolvía `None` cuando la caché de Gradle no tiene `kotlin-stdlib/2.2.10`, ese `None` entraba en el `-cp` y la JVM no cargaba `f307.Main`. Ahora descarga el artefacto a `lens-deps/` como respaldo y quedó `rc=0` con 400/400 en ambos modos de fuzz; la entrada de caché verificada es `30de6faa127a4a012db8e71bf1b9c0a99b1402b2`.
+- Compilación: cinco sabores en serie con `--no-parallel --max-workers=1`, 0 líneas `error:` y los cuatro ABI de cada sabor en disco (`D:/Descargas/tgx update/build-beta-403-five-flavors.log`). El tramo reanudado `lollipop+marshmallow+nop+qrs` cerró en `BUILD SUCCESSFUL in 1h 7m 30s` tras 888 tareas; `latest` se había empaquetado en el tramo previo, cortado por el límite de tiempo del registro y no por un fallo.
+- APK ARM64: 99.924.675 bytes; SHA-256 `480622b447f65cd548dd3420ef97243dcda5bb1b7b94d3e267df1bca9ae2de4d`. APK x64: 107.077.798 bytes; SHA-256 `daa330f9e25ec7e08de288813aca7dfa0995c0805600a66fb390470f9115909f`. Ambos con 41.070 clases DEX, ABI única, alineación `-P 16`, firma V2 y las siete clases de lote presentes, verificadas contra el certificado debug `6e9530ff0d13b296292dad593eb82770c5bc25147a05e6bb32a7afca36adf15f`; informe `D:/Descargas/tgx update/tgx-beta-1834-403-release/verification.json`.
+- Tag anotado `beta.403`: objeto `793fbdc6faf401fdd77e4f79edb8176e411bca47`, target `9dde3283e7a17c595dadf29627405badbb6d2c27`. La documentación va en un commit posterior sin moverlo.
+- Release: <https://github.com/webr0m/Telegram-X/releases/tag/beta.403> (prerelease), publicada el `2026-11-30T03:26:25Z`; dos assets `uploaded` con tamaño y SHA-256 remotos cotejados por `D:/Descargas/tgx update/verify-release-remote.py` y registrados en `tgx-beta-1834-403-release/remote-verification.json`.
+- Actualizador beta.402→beta.403: 9/9 invariantes de release/asset para ARM64 y x64 (`verify-beta-403-update-selection.log`) y 9/9 de orden de versiones (`verify-beta-403-update-version.log`).
+- Dispositivo: smoke x64 en `emulator-5554`, `install -r` → `Success`, PID 6550 vivo a los 15 segundos, `MainActivity` reanudada, `AuthorizationStateReady`, sin excepción fatal y 0 entradas nuevas en el búfer `crash`. Sin capturas ni interacción con la lista de chats; informe `D:/Descargas/tgx update/tgx-beta-1834-403-release/device-smoke/verification.json`.
+- Portón de lentes: `== lentes en el corpus 59 · excluidos 1 · con puertas rojas 12 · fallos 0` (`D:/Descargas/tgx update/verify-beta-403-full-gate.log`). El corpus pasó de 58 a 59 al entrar el lente de fact checks.
+- Límites honestos: la autoría por moderadores (`setMessageFactCheck`, `canSetFactCheck`, `fact_check_length_max`) queda fuera a propósito y el lente lo fija como invariante; los updates de fact check no se reenvían a `ThreadInfo`, así que un hilo de foro puede necesitar el próximo lote; y sigue sin probarse en una conversación real con un fact check auténtico ni con TalkBack — el smoke no abre chats.
 
 ## Lote publicado beta.402 (2026-11-30 UTC)
 
