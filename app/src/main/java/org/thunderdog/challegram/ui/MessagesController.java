@@ -2600,6 +2600,10 @@ public class MessagesController extends ViewController<MessagesController.Argume
       });
     } else if (id == R.id.btn_reportChat) {
       reportChat(null, null);
+    } else if (id == R.id.btn_messageCalendar) {
+      if (canShowMessageCalendar()) {
+        navigateTo(new MessageCalendarController(context(), tdlib(), getChatId()));
+      }
     } else if (id == R.id.btn_search) {
       if (manager.isReadyToSearch()) {
         openSearchMode();
@@ -5759,6 +5763,12 @@ public class MessagesController extends ViewController<MessagesController.Argume
 
   // Show more
 
+  private boolean canShowMessageCalendar () {
+    return chat != null && messageThread == null && forumTopicContext == null && getMessageTopicId() == null &&
+      !inPreviewMode && !isEventLog() && !isSecretChat() && !areScheduledOnly() && !messagesHidden &&
+      !manager.isTotallyEmpty();
+  }
+
   public void showMore () {
     if (chat == null) {
       return;
@@ -5828,6 +5838,10 @@ public class MessagesController extends ViewController<MessagesController.Argume
     if (!manager.isTotallyEmpty() && (Config.USE_SECRET_SEARCH || !isSecretChat()) && !messagesHidden) {
       ids.append(R.id.btn_search);
       strings.append(R.string.Search);
+    }
+    if (canShowMessageCalendar()) {
+      ids.append(R.id.btn_messageCalendar);
+      strings.append(R.string.MessageCalendar);
     }
 
     if ((!tdlib.isChannel(chat.id) || (status != null && !TD.isLeft(status))) && !tdlib.isSelfChat(chat.id)) {

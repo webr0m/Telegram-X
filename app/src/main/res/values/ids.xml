@@ -234,6 +234,11 @@
   <item type="id" name="btn_openMiniApp" />
   <item type="id" name="controller_blocked" />
   <item type="id" name="controller_closeBirthdays" />
+  <item type="id" name="controller_messageCalendar" />
+  <item type="id" name="btn_messageCalendar" />
+  <item type="id" name="btn_messageCalendarPreviousMonth" />
+  <item type="id" name="btn_messageCalendarNextMonth" />
+  <item type="id" name="btn_reloadMessageCalendar" />
   <item type="id" name="menu_btn_closeBirthdays" />
   <item type="id" name="menu_btn_hideCloseBirthdays" />
   <item type="id" name="controller_passcode" />
