@@ -727,14 +727,17 @@ public abstract class TGMessage implements InvalidateContentProvider, TdlibDeleg
         case TdApi.MessageSchedulingStateSendWhenOnline.CONSTRUCTOR:
           return Lang.getString(R.string.ScheduledUntilOnline);
         case TdApi.MessageSchedulingStateSendAtDate.CONSTRUCTOR: {
-          int date = ((TdApi.MessageSchedulingStateSendAtDate) msg.schedulingState).sendDate;
+          TdApi.MessageSchedulingStateSendAtDate sendAtDate = (TdApi.MessageSchedulingStateSendAtDate) msg.schedulingState;
+          int date = sendAtDate.sendDate;
+          String result;
           if (DateUtils.isToday(date, TimeUnit.SECONDS)) {
-            return Lang.getString(R.string.ScheduledToday);
+            result = Lang.getString(R.string.ScheduledToday);
           } else if (DateUtils.isTomorrow(date, TimeUnit.SECONDS)) {
-            return Lang.getString(R.string.ScheduledTomorrow);
+            result = Lang.getString(R.string.ScheduledTomorrow);
           } else {
-            return Lang.getString(R.string.ScheduledDate, Lang.getDate(date, TimeUnit.SECONDS));
+            result = Lang.getString(R.string.ScheduledDate, Lang.getDate(date, TimeUnit.SECONDS));
           }
+          return withScheduleRepeat(result, sendAtDate.repeatPeriod);
         }
       }
     }
@@ -742,6 +745,24 @@ public abstract class TGMessage implements InvalidateContentProvider, TdlibDeleg
       return Lang.getRelativeTimestamp(getComparingDate(), TimeUnit.SECONDS);
     }
     return Lang.getDate(getComparingDate(), TimeUnit.SECONDS);
+  }
+
+  /// [repeatPeriod] is only meaningful for a scheduled message, and TDLib may report a period this build has no
+  /// label for; in that case the scheduled text is left untouched instead of claiming a wrong cadence.
+  private static String withScheduleRepeat (String scheduledText, int repeatPeriod) {
+    String repeatName = repeatPeriod == 0 ? null : TdlibUi.getScheduleRepeatName(repeatPeriod);
+    return repeatName == null ? scheduledText : scheduledText + " · " + repeatName;
+  }
+
+  public int getScheduleRepeatPeriod () {
+    return msg.schedulingState != null && msg.schedulingState.getConstructor() == TdApi.MessageSchedulingStateSendAtDate.CONSTRUCTOR
+      ? ((TdApi.MessageSchedulingStateSendAtDate) msg.schedulingState).repeatPeriod
+      : 0;
+  }
+
+  public boolean canSetScheduleRepeat () {
+    return !isNotSent() && tdlib.hasPremium() && msg.schedulingState != null &&
+      msg.schedulingState.getConstructor() == TdApi.MessageSchedulingStateSendAtDate.CONSTRUCTOR;
   }
 
   public final void forceAvatarWhenMerging (boolean value) {

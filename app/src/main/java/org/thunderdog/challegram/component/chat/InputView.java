@@ -1692,7 +1692,7 @@ public class InputView extends NoClipEditText implements InlineSearchContext.Cal
                     null
                   );
                 },
-                null, null);
+                null, null, 0, true);
             } else {
               TdApi.MessageSendOptions sendOptions = Td.newSendOptions(
                 // region @MadeByLLM("gpt-6-astra", id = "forum-topics", ref = "PR #1095")

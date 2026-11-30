@@ -928,7 +928,7 @@ public class CreatePollController extends RecyclerViewController<CreatePollContr
     final TdApi.MessageTopic messageTopicId = args.messageTopicId;
     final TdApi.InputSuggestedPostInfo suggestedPostInfo = args.inputSuggestedPostInfo;
     if (sendOptions.schedulingState == null && args.callback.areScheduledOnly(this)) {
-      tdlib.ui().showScheduleOptions(this, chatId, false, (modifiedSendOptions, disableMarkdown1) -> send(modifiedSendOptions, disableMarkdown), sendOptions, null);
+      tdlib.ui().showScheduleOptions(this, chatId, false, (modifiedSendOptions, disableMarkdown1) -> send(modifiedSendOptions, disableMarkdown), sendOptions, null, 0, true);
       return;
     }
 

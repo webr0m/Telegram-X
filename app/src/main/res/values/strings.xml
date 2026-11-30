@@ -5078,6 +5078,17 @@
   <string name="ScheduledTomorrow">Scheduled for tomorrow</string>
   <string name="ScheduledDate">Scheduled for %1$s</string>
 
+  <string name="TgxScheduleRepeat">Repeat</string>
+  <string name="TgxScheduleRepeatValue">Repeat: %1$s</string>
+  <string name="TgxScheduleRepeatNever">Never</string>
+  <string name="TgxScheduleRepeatEveryDay">Every day</string>
+  <string name="TgxScheduleRepeatEveryWeek">Every week</string>
+  <string name="TgxScheduleRepeatEveryTwoWeeks">Every 2 weeks</string>
+  <string name="TgxScheduleRepeatEveryMonth">Every month</string>
+  <string name="TgxScheduleRepeatEvery3Months">Every 3 months</string>
+  <string name="TgxScheduleRepeatEvery6Months">Every 6 months</string>
+  <string name="TgxScheduleRepeatEveryYear">Every year</string>
+
   <string name="SendNow">Send Now</string>
   <string name="Reschedule">Reschedule</string>
   <string name="ErrorScheduled">This action will become available after the message is published.</string>

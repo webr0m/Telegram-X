@@ -608,7 +608,7 @@ public class StickerPreviewView extends FrameLayoutFix implements FactorAnimator
           if (controllerView.onSendSticker(v, sticker, sendOptions)) {
             closePreviewIfNeeded();
           }
-        }, null, null);
+        }, null, null, 0, true);
       });
     }
 

@@ -9091,7 +9091,7 @@ public class TdlibUi extends Handler {
         if (context != null) {
           tdlib.ui().pickSchedulingState(context, schedulingState ->
               sendCallback.onSendRequested(Td.newSendOptions(schedulingState), false),
-            chatId, false, false, null, forcedTheme
+            chatId, false, false, null, forcedTheme, 0, true
           );
         }
       } else if (menuItemId == R.id.btn_sendNoMarkdown) {
@@ -9105,7 +9105,67 @@ public class TdlibUi extends Handler {
     }, context != null ? context.getThemeListeners() : null, forcedTheme);
   }
 
+  public interface ScheduleRepeatCallback {
+    void onRepeatPeriodPicked (int repeatPeriod);
+  }
+
+  /// Periods TDLib accepts as messageSchedulingStateSendAtDate.repeat_period. 0 means the message does not repeat.
+  public static final int[] SCHEDULE_REPEAT_PERIODS = { 0, 86400, 7 * 86400, 14 * 86400, 30 * 86400, 91 * 86400, 182 * 86400, 365 * 86400 };
+
+  public static boolean isScheduleRepeatPeriod (int repeatPeriod) {
+    for (int period : SCHEDULE_REPEAT_PERIODS) {
+      if (period == repeatPeriod) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  public static @StringRes int scheduleRepeatTitleRes (int repeatPeriod) {
+    switch (repeatPeriod) {
+      case 0: return R.string.TgxScheduleRepeatNever;
+      case 86400: return R.string.TgxScheduleRepeatEveryDay;
+      case 7 * 86400: return R.string.TgxScheduleRepeatEveryWeek;
+      case 14 * 86400: return R.string.TgxScheduleRepeatEveryTwoWeeks;
+      case 30 * 86400: return R.string.TgxScheduleRepeatEveryMonth;
+      case 91 * 86400: return R.string.TgxScheduleRepeatEvery3Months;
+      case 182 * 86400: return R.string.TgxScheduleRepeatEvery6Months;
+      case 365 * 86400: return R.string.TgxScheduleRepeatEveryYear;
+    }
+    return 0;
+  }
+
+  public static @Nullable String getScheduleRepeatName (int repeatPeriod) {
+    int titleRes = scheduleRepeatTitleRes(repeatPeriod);
+    return titleRes == 0 ? null : Lang.getString(titleRes);
+  }
+
+  public void showScheduleRepeatOptions (ViewController<?> context, int currentPeriod, ScheduleRepeatCallback callback, @Nullable ThemeDelegate forcedTheme) {
+    int count = SCHEDULE_REPEAT_PERIODS.length;
+    int[] ids = new int[count];
+    String[] titles = new String[count];
+    int[] icons = new int[count];
+    for (int i = 0; i < count; i++) {
+      ids[i] = -(i + 1);
+      titles[i] = getScheduleRepeatName(SCHEDULE_REPEAT_PERIODS[i]);
+      icons[i] = SCHEDULE_REPEAT_PERIODS[i] == currentPeriod ? R.drawable.baseline_check_24 : 0;
+    }
+    context.showOptions(Lang.getString(R.string.TgxScheduleRepeat), ids, titles, null, icons, (v, optionId) -> {
+      int index = -optionId - 1;
+      if (index >= 0 && index < count) {
+        callback.onRepeatPeriodPicked(SCHEDULE_REPEAT_PERIODS[index]);
+      }
+      return true;
+    }, forcedTheme);
+  }
+
   public boolean showScheduleOptions (ViewController<?> context, long chatId, boolean needSendWithoutSound, SimpleSendCallback callback, @Nullable TdApi.MessageSendOptions defaultSendOptions, @Nullable ThemeDelegate forcedTheme) {
+    return showScheduleOptions(context, chatId, needSendWithoutSound, callback, defaultSendOptions, forcedTheme, 0, false);
+  }
+
+  /// [allowRepeat] is the caller's promise that this picker can only produce a single message: TDLib rejects a
+  /// repeat period in send_message_group, and TD.toFunctions switches to that request as soon as 2+ media are selected.
+  public boolean showScheduleOptions (ViewController<?> context, long chatId, boolean needSendWithoutSound, SimpleSendCallback callback, @Nullable TdApi.MessageSendOptions defaultSendOptions, @Nullable ThemeDelegate forcedTheme, int repeatPeriod, boolean allowRepeat) {
     return pickSchedulingState(context,
       initialSendOptions ->
         callback.onSendRequested(initialSendOptions, false),
@@ -9113,19 +9173,33 @@ public class TdlibUi extends Handler {
       tdlib.cache().userLastSeenAvailable(tdlib.chatUserId(chatId)),
       needSendWithoutSound,
       defaultSendOptions,
-      forcedTheme
+      forcedTheme,
+      repeatPeriod,
+      allowRepeat
     );
   }
 
   public boolean pickSchedulingState (ViewController<?> context, RunnableData<TdApi.MessageSendOptions> callback, long chatId, boolean needOnline, boolean needSendWithoutSound, @Nullable TdApi.MessageSendOptions defaultSendOptions, @Nullable ThemeDelegate forcedTheme) {
+    return pickSchedulingState(context, callback, chatId, needOnline, needSendWithoutSound, defaultSendOptions, forcedTheme, 0, false);
+  }
+
+  public boolean pickSchedulingState (ViewController<?> context, RunnableData<TdApi.MessageSendOptions> callback, long chatId, boolean needOnline, boolean needSendWithoutSound, @Nullable TdApi.MessageSendOptions defaultSendOptions, @Nullable ThemeDelegate forcedTheme, int repeatPeriod, boolean allowRepeat) {
     if (ChatId.isSecret(chatId)) {
       return false;
     }
+    showSchedulingSheet(context, callback, chatId, needOnline, needSendWithoutSound, defaultSendOptions, forcedTheme,
+      isScheduleRepeatPeriod(repeatPeriod) ? repeatPeriod : 0, allowRepeat && tdlib.hasPremium());
+    return true;
+  }
+
+  private void showSchedulingSheet (ViewController<?> context, RunnableData<TdApi.MessageSendOptions> callback, long chatId, boolean needOnline, boolean needSendWithoutSound, @Nullable TdApi.MessageSendOptions defaultSendOptions, @Nullable ThemeDelegate forcedTheme, int repeatPeriod, boolean showRepeat) {
     boolean isSelfChat = tdlib.isSelfChat(chatId);
     int size = 4;
     if (needOnline)
       size++;
     if (needSendWithoutSound)
+      size++;
+    if (showRepeat)
       size++;
     IntList ids = new IntList(size);
     StringList strings = new StringList(size);
@@ -9141,6 +9215,12 @@ public class TdlibUi extends Handler {
       ids.append(R.id.btn_sendOnceOnline);
       strings.append(R.string.SendOnceOnline);
       icons.append(R.drawable.baseline_visibility_24);
+    }
+
+    if (showRepeat) {
+      ids.append(R.id.btn_sendScheduleRepeat);
+      strings.append(Lang.getString(R.string.TgxScheduleRepeatValue, getScheduleRepeatName(repeatPeriod)));
+      icons.append(R.drawable.baseline_repeat_24);
     }
 
     ids.append(R.id.btn_sendScheduled30Min);
@@ -9171,6 +9251,9 @@ public class TdlibUi extends Handler {
       } else if (optionId == R.id.btn_sendOnceOnline) {
         callback.runWithData(Td.newSendOptions(defaultSendOptions, new TdApi.MessageSchedulingStateSendWhenOnline()));
         return true;
+      } else if (optionId == R.id.btn_sendScheduleRepeat) {
+        showScheduleRepeatOptions(context, repeatPeriod, pickedPeriod -> showSchedulingSheet(context, callback, chatId, needOnline, needSendWithoutSound, defaultSendOptions, forcedTheme, pickedPeriod, true), forcedTheme);
+        return true;
       } else if (optionId == R.id.btn_sendScheduled30Min) {
         seconds = TimeUnit.MINUTES.toSeconds(30);
       } else if (optionId == R.id.btn_sendScheduled2Hr) {
@@ -9198,17 +9281,16 @@ public class TdlibUi extends Handler {
         }
         context.showDateTimePicker(Lang.getString(titleRes), todayRes, tomorrowRes, futureRes, millis -> {
           int sendDate = (int) TimeUnit.MILLISECONDS.toSeconds(millis);
-          callback.runWithData(Td.newSendOptions(defaultSendOptions, new TdApi.MessageSchedulingStateSendAtDate(sendDate, 0 /*TODO: repeat period*/)));
+          callback.runWithData(Td.newSendOptions(defaultSendOptions, new TdApi.MessageSchedulingStateSendAtDate(sendDate, repeatPeriod)));
         }, forcedTheme);
         return true;
       }
       if (seconds > 0) {
         int sendDate = (int) (tdlib.currentTime(TimeUnit.SECONDS) + seconds);
-        callback.runWithData(Td.newSendOptions(defaultSendOptions, new TdApi.MessageSchedulingStateSendAtDate(sendDate, 0 /*TODO: repeat period*/)));
+        callback.runWithData(Td.newSendOptions(defaultSendOptions, new TdApi.MessageSchedulingStateSendAtDate(sendDate, repeatPeriod)));
       }
       return true;
     }, forcedTheme);
-    return true;
   }
 
   public void deleteContact (ViewController<?> context, long userId) {

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="TgxScheduleRepeat">Repetir</string>
+  <string name="TgxScheduleRepeatValue">Repetir: %1$s</string>
+  <string name="TgxScheduleRepeatNever">Nunca</string>
+  <string name="TgxScheduleRepeatEveryDay">Cada día</string>
+  <string name="TgxScheduleRepeatEveryWeek">Cada semana</string>
+  <string name="TgxScheduleRepeatEveryTwoWeeks">Cada 2 semanas</string>
+  <string name="TgxScheduleRepeatEveryMonth">Cada mes</string>
+  <string name="TgxScheduleRepeatEvery3Months">Cada 3 meses</string>
+  <string name="TgxScheduleRepeatEvery6Months">Cada 6 meses</string>
+  <string name="TgxScheduleRepeatEveryYear">Cada año</string>
+</resources>

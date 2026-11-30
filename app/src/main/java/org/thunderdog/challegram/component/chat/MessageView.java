@@ -763,6 +763,12 @@ public class MessageView extends SparseDrawableView implements Destroyable, Draw
         ids.append(R.id.btn_messageReschedule);
         strings.append(R.string.Reschedule);
         icons.append(R.drawable.baseline_date_range_24);
+
+        if (msg.canSetScheduleRepeat()) {
+          ids.append(R.id.btn_messageRepeat);
+          strings.append(R.string.TgxScheduleRepeat);
+          icons.append(R.drawable.baseline_repeat_24);
+        }
       }
       if (msg.canResend()) {
         ids.append(R.id.btn_messageResend);

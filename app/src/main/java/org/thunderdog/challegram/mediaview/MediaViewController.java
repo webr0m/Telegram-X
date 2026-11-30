@@ -8370,7 +8370,7 @@ public class MediaViewController extends ViewController<MediaViewController.Args
     if (initialSendOptions.schedulingState == null && getArgumentsStrict().areOnlyScheduled) {
       tdlib.ui().showScheduleOptions(this, getOutputChatId(), false, (modifiedSendOptions, disableMarkdown1) -> {
         send(view, modifiedSendOptions, disableMarkdown, asFiles);
-      }, initialSendOptions, getForcedTheme());
+      }, initialSendOptions, getForcedTheme(), 0, true);
       return;
     }
 

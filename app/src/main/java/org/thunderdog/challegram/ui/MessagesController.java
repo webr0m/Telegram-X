@@ -457,7 +457,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
     } else if (viewId == R.id.btn_sendScheduled) {
       tdlib.ui().pickSchedulingState(this, sendOptions -> {
         send(sendOptions, true);
-      }, getChatId(), false, false, null, null);
+      }, getChatId(), false, false, null, null, 0, !hasAttachedFiles());
     } else if (viewId == R.id.btn_sendNoMarkdown) {
       if (isEditingMessage()) {
         saveMessage(false);
@@ -489,7 +489,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
         if (!isDestroyed()) {
           sendCallback.onSendRequested(modifiedSendOptions, disableMarkdown);
         }
-      }, null, null);
+      }, null, null, 0, !hasAttachedFiles());
     } else {
       sendCallback.onSendRequested(initialSendOptions, false);
     }
@@ -2230,7 +2230,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
           saveMessage(true);
           sendButton.announceForAccessibility(Lang.getString(R.string.AccessibilityMessageSent));
         } else if (areScheduled) {
-          tdlib.ui().showScheduleOptions(this, getChatId(), false, (modifiedSendOptions, disableMarkdown) -> send(modifiedSendOptions), null, null);
+          tdlib.ui().showScheduleOptions(this, getChatId(), false, (modifiedSendOptions, disableMarkdown) -> send(modifiedSendOptions), null, null, 0, !hasAttachedFiles());
         } else {
           send(null);
           sendButton.announceForAccessibility(Lang.getString(R.string.AccessibilityMessageSent));
@@ -7331,11 +7331,24 @@ public class MessagesController extends ViewController<MessagesController.Argume
         return true;
       } else if (id == R.id.btn_messageReschedule) {
         cancelSheduledKeyboardOpeningAndHideAllKeyboards();
+        // Rescheduling replaces the whole scheduling state, so the period the message already has must be carried over.
         tdlib.ui().showScheduleOptions(this, getChatId(), false, (sendOptions, disableMarkdown) -> {
           if (sendOptions.schedulingState != null) {
             tdlib.send(new TdApi.EditMessageSchedulingState(getChatId(), selectedMessage.getId(), sendOptions.schedulingState), tdlib.typedOkHandler());
           }
-        }, null, null);
+        }, null, null, selectedMessage.getScheduleRepeatPeriod(), true);
+        return true;
+      } else if (id == R.id.btn_messageRepeat) {
+        cancelSheduledKeyboardOpeningAndHideAllKeyboards();
+        TdApi.MessageSchedulingState schedulingState = selectedMessage.getMessage().schedulingState;
+        if (schedulingState != null && schedulingState.getConstructor() == TdApi.MessageSchedulingStateSendAtDate.CONSTRUCTOR) {
+          TdApi.MessageSchedulingStateSendAtDate sendAtDate = (TdApi.MessageSchedulingStateSendAtDate) schedulingState;
+          tdlib.ui().showScheduleRepeatOptions(this, sendAtDate.repeatPeriod, repeatPeriod -> {
+            if (!isDestroyed()) {
+              tdlib.send(new TdApi.EditMessageSchedulingState(getChatId(), selectedMessage.getId(), new TdApi.MessageSchedulingStateSendAtDate(sendAtDate.sendDate, repeatPeriod)), tdlib.typedOkHandler());
+            }
+          }, null);
+        }
         return true;
       } else if (id == R.id.btn_messageShowSource) {
         selectedMessage.openSourceMessage();
