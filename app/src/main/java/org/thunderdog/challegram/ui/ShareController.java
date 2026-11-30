@@ -86,6 +86,7 @@ import org.thunderdog.challegram.telegram.Tdlib;
 import org.thunderdog.challegram.telegram.TdlibChatList;
 import org.thunderdog.challegram.telegram.TdlibChatListSlice;
 import org.thunderdog.challegram.telegram.TdlibFilesManager;
+import org.thunderdog.challegram.telegram.TdlibUi;
 import org.thunderdog.challegram.theme.ColorId;
 import org.thunderdog.challegram.theme.ColorState;
 import org.thunderdog.challegram.theme.Theme;
@@ -1173,6 +1174,11 @@ public class ShareController extends TelegramViewController<ShareController.Args
     }
     addThemeInvalidateListener(sendButton);
 
+    if (mode == MODE_MESSAGES) {
+      // The catalogue only exists once something asks for it, and this sheet can be the first place a session reaches.
+      tdlib.requestMessageEffectsLoad();
+    }
+
     sendMenu = new HapticMenuHelper(view -> {
       if (selectedChats.size() == 0)
         return null;
@@ -1199,6 +1205,16 @@ public class ShareController extends TelegramViewController<ShareController.Args
           }
         }
       }
+      long effectTargetChatId = firstMessageEffectTarget();
+      if (effectTargetChatId != 0) {
+        if (items == null)
+          items = new ArrayList<>();
+        items.add(new HapticMenuHelper.MenuItem(R.id.btn_sendEffect,
+          pendingForwardEffectId != 0 && !StringUtils.isEmpty(pendingForwardEffectEmoji) ?
+            Lang.getStringBold(R.string.TgxMessageEffectValue, pendingForwardEffectEmoji) :
+            Lang.getString(R.string.TgxMessageEffect),
+          R.drawable.baseline_stars_24));
+      }
       if (needShareSettings()) {
         if (items == null)
           items = new ArrayList<>();
@@ -1213,6 +1229,9 @@ public class ShareController extends TelegramViewController<ShareController.Args
       final int viewId = view.getId();
       if (viewId == R.id.btn_settings) {
         reloadMessageProperties(this::showShareSettings);
+      } else if (viewId == R.id.btn_sendEffect) {
+        tdlib.ui().showMessageEffectOptions(this, firstMessageEffectTarget(), pendingForwardEffectId,
+          this::setPendingForwardEffect, null);
       } else if (viewId == R.id.btn_sendScheduled) {
         tdlib.ui().showScheduleOptions(this, selectedChats.size() == 1 ? selectedChats.valueAt(0).getChatId() : 0, false, (sendOptions, disableMarkdown) -> performSend(needHideKeyboard, sendOptions, false), defaultSendOptions, null);
       } else if (viewId == R.id.btn_sendOnceOnline) {
@@ -3361,6 +3380,46 @@ public class ShareController extends TelegramViewController<ShareController.Args
   private boolean isSent;
   private boolean needHideAuthor, needRemoveCaptions, forceSendWithoutSound;
 
+  /// Chosen through the send button's haptic menu. The sheet never carries a draft, so this state lives and dies with
+  /// the popup; the id is re-checked per target chat at send time because a selection can mix private and group chats.
+  private long pendingForwardEffectId;
+  private @Nullable String pendingForwardEffectEmoji;
+
+  private void setPendingForwardEffect (long effectId, @Nullable String emoji) {
+    this.pendingForwardEffectId = effectId;
+    this.pendingForwardEffectEmoji = emoji;
+  }
+
+  /// First selected chat TDLib would take an effect for, or 0 when there is none. Only a single forwarded message
+  /// qualifies: `forward_messages` passes `allow_effect = message_count == 1`, so the row would promise what the
+  /// request then gets rejected for.
+  private long firstMessageEffectTarget () {
+    if (mode != MODE_MESSAGES) {
+      return 0;
+    }
+    Args args = getArgumentsStrict();
+    if (args.messages == null || args.messages.length != 1) {
+      return 0;
+    }
+    for (int i = 0; i < selectedChatIds.size(); i++) {
+      long chatId = selectedChatIds.get(i);
+      if (tdlib.ui().canSetMessageEffect(chatId)) {
+        return chatId;
+      }
+    }
+    return 0;
+  }
+
+  /// A copy rather than the shared object: the comment sent next to this forward goes out without the effect, and
+  /// `Td.newSendOptions(options)` drops the field, so the id is written after that last rebuild.
+  private TdApi.MessageSendOptions forwardEffectOptions (long chatId, TdApi.Message[] messages, TdApi.MessageSendOptions sendOptions) {
+    if (pendingForwardEffectId == 0 || messages.length != 1 || !tdlib.ui().canSetMessageEffect(chatId) ||
+        !tdlib.isMessageEffectActive(pendingForwardEffectId)) {
+      return sendOptions;
+    }
+    return TdlibUi.withMessageEffect(Td.newSendOptions(sendOptions), pendingForwardEffectId);
+  }
+
   private void sendMessages (boolean forceGoToChat, boolean isSingleTap, @Nullable TdApi.MessageSendOptions finalSendOptions) {
     sendMessages(forceGoToChat, isSingleTap, finalSendOptions, true);
   }
@@ -3451,7 +3510,8 @@ public class ShareController extends TelegramViewController<ShareController.Args
           break;
         }
         case MODE_MESSAGES: {
-          if (!messageReplyIncluded && !TD.forwardMessages(chatId, null, args.messages, needHideAuthor, needRemoveCaptions, sendOptions, functions))
+          if (!messageReplyIncluded && !TD.forwardMessages(chatId, null, args.messages, needHideAuthor, needRemoveCaptions,
+            forwardEffectOptions(chatId, args.messages, sendOptions), functions))
             return;
           break;
         }
