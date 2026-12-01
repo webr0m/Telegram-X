@@ -21,3 +21,15 @@ The PR's Latest Debug Java compilation passed. Both comparison APKs assembled su
 The isolated worktree needed local build-only setup for Git metadata lookup, the available Gradle wrapper and reused native outputs. These local build adjustments are excluded from the PR. Existing deprecation and dependency D8 warnings were present; this is not a warning-free or full-flavor/native validation claim.
 
 The comparison covers visual rendering and opening/dismissing the picker. It does not cover changing colors on the server, Premium/disabled-folder-tag rejection, older Android versions or the folder settings/editor preview tint, which is outside this PR.
+
+
+## Bottom placement — follow-up review
+
+Captured on 2026-12-01 with **Settings > Chat Folders > Appearance > Display folders at the top** unchecked. The same folder is active in both builds; its stored colors and the theme are unchanged. The Android gesture navigation area is included below the tabs to show their bottom placement.
+
+| Bottom appearance | Before (`5d6e6fd0`) | After (`6a1dd0d4`) |
+| --- | --- | --- |
+| Icon with label on active folder | ![Before bottom active label](bottom/before-bottom-active-label.png) | ![After bottom active label](bottom/after-bottom-active-label.png) |
+| Icon only | ![Before bottom icons](bottom/before-bottom-icons.png) | ![After bottom icons](bottom/after-bottom-icons.png) |
+
+These are additional visual checks using the same comparison APKs described above; no new source change or rebuild is claimed. The emulator's original application version and top-placement/active-label preference were restored after the check.
