@@ -2098,6 +2098,7 @@ public class MessagesManager implements Client.ResultHandler, MessagesSearchMana
       boolean atBottom = manager.findFirstVisibleItemPosition() == 0;
       TGMessage bottomMessage = adapter.getBottomMessage();
       if (bottomMessage != null && bottomMessage.combineWith(message.getMessage(), true)) {
+        bottomMessage.scheduleMessageEffectAnimation(message.getMessage().effectId);
         if (!atBottom) {
           bottomMessage.markAsUnread();
         }

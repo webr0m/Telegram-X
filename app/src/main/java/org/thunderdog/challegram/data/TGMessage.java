@@ -2640,6 +2640,7 @@ public abstract class TGMessage implements InvalidateContentProvider, TdlibDeleg
     }
 
     startSetReactionAnimationIfReady();
+    playMessageEffectAnimationIfScheduled(view);
     highlightUnreadReactionsIfNeeded();
     if (isHiddenFactor > 0f) {
       drawHiddenMessage(view, c, isHiddenFactor);
@@ -9510,6 +9511,73 @@ public abstract class TGMessage implements InvalidateContentProvider, TdlibDeleg
 
     return reactionsCounter;
   }
+
+  // Message Effect Animation
+
+  private boolean messageEffectAnimationScheduled;
+  private boolean messageEffectAnimationPlayed;
+  private long messageEffectAnimationId;
+
+  /// Called for messages that were not in the list before: TDLib reports the effect of every message it hands over,
+  /// so redrawing a chat that merely contains an old effect must not replay it.
+  public void scheduleMessageEffectAnimation () {
+    scheduleMessageEffectAnimation(msg.effectId);
+  }
+
+  /// A message merged into an existing cell never reaches the list on its own, and there [msg] is the first message
+  /// of the group, so the effect to play has to be passed in rather than read back.
+  public void scheduleMessageEffectAnimation (long effectId) {
+    if (effectId == 0 || messageEffectAnimationScheduled || messageEffectAnimationPlayed) {
+      return;
+    }
+    messageEffectAnimationId = effectId;
+    messageEffectAnimationScheduled = true;
+  }
+
+  private void playMessageEffectAnimationIfScheduled (MessageView view) {
+    if (!messageEffectAnimationScheduled) {
+      return;
+    }
+    messageEffectAnimationScheduled = false;
+    messageEffectAnimationPlayed = true;
+
+    long effectId = messageEffectAnimationId;
+    messageEffectAnimationId = 0;
+    if (effectId == 0 || Settings.instance().needReduceMotion()) {
+      return;
+    }
+
+    int[] positionCords = new int[2];
+    view.getLocationOnScreen(positionCords);
+    int centerX = positionCords[0] + view.getMeasuredWidth() / 2;
+    int centerY = positionCords[1] + view.getMeasuredHeight() / 2;
+
+    tdlib.loadMessageEffect(effectId, effect -> {
+      TGStickerObj animation = messageEffectAnimationSticker(effect);
+      if (animation == null) {
+        return;
+      }
+      executeOnUiThreadOptional(() -> {
+        ReactionsOverlayView overlay = context().reactionsOverlayManager();
+        overlay.addOverlay(new ReactionsOverlayView.ReactionInfo(overlay)
+          .setSticker(animation, true)
+          .setPosition(new Point(centerX, centerY), Screen.dp(MESSAGE_EFFECT_SIZE_DP)));
+      });
+    });
+  }
+
+  /// TGS only: the overlay plays sticker.sticker, and GifFile throws on a WEBP format. Premium-sticker effects keep
+  /// their animation at sticker.full_type.premium_animation, which this path cannot play, so they stay unplayed.
+  private @Nullable TGStickerObj messageEffectAnimationSticker (@Nullable TGMessageEffect effect) {
+    TdApi.Sticker sticker = effect != null ? effect.animationSticker() : null;
+    if (sticker == null || sticker.sticker == null || sticker.format == null ||
+      sticker.format.getConstructor() != TdApi.StickerFormatTgs.CONSTRUCTOR) {
+      return null;
+    }
+    return new TGStickerObj(tdlib, sticker, effect.emoji(), new TdApi.StickerTypeRegular());
+  }
+
+  private static final float MESSAGE_EFFECT_SIZE_DP = 150f;
 
   // Set Reaction Animations
 

@@ -536,6 +536,7 @@ public class MessagesAdapter extends RecyclerView.Adapter<MessagesHolder> {
     } else {
       if (!message.isOld()) {
         message.markAsBeingAdded(true);
+        message.scheduleMessageEffectAnimation();
       }
       if (!message.isSponsoredMessage() && (!needScrollToBottom || message.isOld()) && !message.isOutgoing() && message.checkIsUnread(false) && !hasUnreadSeparator()) {
         TdApi.Chat chat = message.tdlib().chat(message.getChatId());

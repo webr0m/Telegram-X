@@ -4600,6 +4600,28 @@ public class Tdlib implements TdlibProvider, Settings.SettingsChangeListener, Da
     }
   }
 
+  /// Playback asks for one id instead of the whole catalogue, and shares the cache with loadMessageEffects so an
+  /// effect picked from the list is not requested a second time when its message arrives.
+  public void loadMessageEffect (long effectId, RunnableData<TGMessageEffect> after) {
+    TGMessageEffect cached;
+    synchronized (dataLock) {
+      cached = messageEffects.get(effectId);
+    }
+    if (cached != null) {
+      UI.post(() -> after.runWithData(cached));
+      return;
+    }
+    send(new TdApi.GetMessageEffect(effectId), (result, error) -> {
+      TGMessageEffect effect = error != null ? null : TGMessageEffect.from(result);
+      if (effect != null) {
+        synchronized (dataLock) {
+          messageEffects.put(effectId, effect);
+        }
+      }
+      UI.post(() -> after.runWithData(effect));
+    });
+  }
+
   @NonNull
   public String defaultEmojiReaction () {
     synchronized (dataLock) {
