@@ -1,0 +1,11 @@
+{
+  "head": "186f268ff59538a717a36013baeeefdfaaf67e86",
+  "base": "7a93ec6ea16da14a215ba6399bf3109730a946c2",
+  "checks": 64,
+  "renders": 24,
+  "paths": 4,
+  "placements": 2,
+  "android": "16",
+  "apk_sha256": "57ca9aa9d6b7623466315f4f5270966db9a2316d7b6dfdbe6370c7be2f5ec324",
+  "fixture_sha256": "08ec6cc1fae2728da07345d4cd1e2059573713eeb867dcc5d3075394d31b1e5d"
+}

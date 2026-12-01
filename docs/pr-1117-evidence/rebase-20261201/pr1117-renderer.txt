@@ -1,0 +1,65 @@
+PASS top / label+counter green visible
+PASS top / label+counter color-only item update 1
+PASS top / label+counter violet visible
+PASS top / label+counter green removed
+PASS top / label+counter color-only item update 2
+PASS top / label+counter reset fallback inside icon bounds
+PASS top / label+counter custom tint removed
+PASS top / label+counter shared icon bitmap unchanged
+PASS top / counter green visible
+PASS top / counter color-only item update 1
+PASS top / counter violet visible
+PASS top / counter green removed
+PASS top / counter color-only item update 2
+PASS top / counter reset fallback inside icon bounds
+PASS top / counter custom tint removed
+PASS top / counter shared icon bitmap unchanged
+PASS top / label green visible
+PASS top / label color-only item update 1
+PASS top / label violet visible
+PASS top / label green removed
+PASS top / label color-only item update 2
+PASS top / label reset fallback inside icon bounds
+PASS top / label custom tint removed
+PASS top / label shared icon bitmap unchanged
+PASS top / icon green visible
+PASS top / icon color-only item update 1
+PASS top / icon violet visible
+PASS top / icon green removed
+PASS top / icon color-only item update 2
+PASS top / icon reset fallback inside icon bounds
+PASS top / icon custom tint removed
+PASS top / icon shared icon bitmap unchanged
+PASS bottom / label+counter green visible
+PASS bottom / label+counter color-only item update 1
+PASS bottom / label+counter violet visible
+PASS bottom / label+counter green removed
+PASS bottom / label+counter color-only item update 2
+PASS bottom / label+counter reset fallback inside icon bounds
+PASS bottom / label+counter custom tint removed
+PASS bottom / label+counter shared icon bitmap unchanged
+PASS bottom / counter green visible
+PASS bottom / counter color-only item update 1
+PASS bottom / counter violet visible
+PASS bottom / counter green removed
+PASS bottom / counter color-only item update 2
+PASS bottom / counter reset fallback inside icon bounds
+PASS bottom / counter custom tint removed
+PASS bottom / counter shared icon bitmap unchanged
+PASS bottom / label green visible
+PASS bottom / label color-only item update 1
+PASS bottom / label violet visible
+PASS bottom / label green removed
+PASS bottom / label color-only item update 2
+PASS bottom / label reset fallback inside icon bounds
+PASS bottom / label custom tint removed
+PASS bottom / label shared icon bitmap unchanged
+PASS bottom / icon green visible
+PASS bottom / icon color-only item update 1
+PASS bottom / icon violet visible
+PASS bottom / icon green removed
+PASS bottom / icon color-only item update 2
+PASS bottom / icon reset fallback inside icon bounds
+PASS bottom / icon custom tint removed
+PASS bottom / icon shared icon bitmap unchanged
+TOTAL 64 checks; 24 production-widget renders; 8 paths/placements
