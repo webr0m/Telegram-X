@@ -23,6 +23,7 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.os.Build;
+import android.os.Bundle;
 import android.text.TextUtils;
 import android.text.method.LinkMovementMethod;
 import android.util.TypedValue;
@@ -31,6 +32,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -1153,6 +1155,26 @@ public class HeaderView extends FrameLayoutFix implements View.OnClickListener, 
 
   public HeaderFilling getFilling () {
     return filling;
+  }
+
+  // Accessibility
+
+  /// The player bar is this header's background and owns no child view, so its controls exist for a screen reader
+  /// only as actions of this node; HeaderFilling builds them from the very fields it paints with.
+  @Override
+  public void onInitializeAccessibilityNodeInfo (AccessibilityNodeInfo info) {
+    super.onInitializeAccessibilityNodeInfo(info);
+    if (filling != null) {
+      filling.onInitializeAccessibilityNodeInfo(info);
+    }
+  }
+
+  @Override
+  public boolean performAccessibilityAction (int action, @Nullable Bundle arguments) {
+    if (filling != null && filling.performAccessibilityAction(action, arguments)) {
+      return true;
+    }
+    return super.performAccessibilityAction(action, arguments);
   }
 
   public float getCurrentHeight () {

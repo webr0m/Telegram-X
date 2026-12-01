@@ -21,14 +21,18 @@ import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
+import android.os.Bundle;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.SoundEffectConstants;
 import android.view.View;
 import android.view.ViewConfiguration;
+import android.view.accessibility.AccessibilityEvent;
+import android.view.accessibility.AccessibilityNodeInfo;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
 
 import org.drinkless.tdlib.TdApi;
 import org.thunderdog.challegram.BaseActivity;
@@ -114,6 +118,7 @@ public class HeaderFilling extends Drawable implements TGLegacyAudioManager.Play
   private Drawable hangIcon, micIcon, forwardIcon;
   private final BoolAnimator speedIsActive;
   private final @Nullable Counter speedCounter;
+  private @Nullable String speedText;
 
   private int lastBarType;
   private int textLeft;
@@ -175,7 +180,9 @@ public class HeaderFilling extends Drawable implements TGLegacyAudioManager.Play
   private void updateSpeedCounter (int speed, boolean animated) {
     if (speedCounter != null) {
       speedIsActive.setValue(speed != TGPlayerController.PLAY_SPEED_NORMAL, animated);
-      speedCounter.setCount(speed, false, PlaybackSpeedLayout.getSpeedText(speed), animated);
+      speedText = PlaybackSpeedLayout.getSpeedText(speed);
+      speedCounter.setCount(speed, false, speedText, animated);
+      updateAccessibilityNode();
     }
   }
 
@@ -771,6 +778,7 @@ public class HeaderFilling extends Drawable implements TGLegacyAudioManager.Play
         }
         setPlayPauseFactor(toFactor);
       }
+      updateAccessibilityNode();
     }
   }
 
@@ -1126,6 +1134,7 @@ public class HeaderFilling extends Drawable implements TGLegacyAudioManager.Play
         invalidateOngoingBar();
       }
       showHideAnimated(ongoingSections != 0, force);
+      updateAccessibilityNode();
     } else {
       if (needRebuild) {
         buildSection(section);
@@ -1233,6 +1242,71 @@ public class HeaderFilling extends Drawable implements TGLegacyAudioManager.Play
           }
         }
         break;
+      }
+    }
+  }
+
+  // Accessibility
+
+  /// The bar is the header's background drawable: it owns no child view, so nothing it paints, neither the play
+  /// state nor the three controls, reaches a screen reader unless the header it is painted on reports it. Each
+  /// label reads the field that picks the pixels (`isAudioPlaying` drives the play/pause path, `speedText` the
+  /// counter), and every action runs the same method a tap runs, so the node cannot offer what the screen does not.
+  public void onInitializeAccessibilityNodeInfo (AccessibilityNodeInfo info) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP || !isAudioBarAccessible()) {
+      return;
+    }
+    AccessibilityNodeInfoCompat node = AccessibilityNodeInfoCompat.wrap(info);
+    node.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.btn_headerPlayerPlayPause, Lang.getString(isAudioPlaying ? R.string.AccessibilityPause : R.string.AccessibilityPlay)));
+    node.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.btn_headerPlayerNextTrack, Lang.getString(R.string.AccessibilityNextTrack)));
+    node.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.btn_headerPlayerOpenPlayer, Lang.getString(R.string.AccessibilityOpenPlayer)));
+    node.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.btn_headerPlayerStopPlayback, Lang.getString(R.string.AccessibilityStopPlayback)));
+    if (speedText != null) {
+      node.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.btn_headerPlayerPlaybackSpeed, Lang.getString(R.string.AccessibilityPlaybackSpeedValue, speedText)));
+    }
+  }
+
+  public boolean performAccessibilityAction (int action, @Nullable Bundle arguments) {
+    if (!isAudioBarAccessible()) {
+      return false;
+    }
+    if (action == R.id.btn_headerPlayerPlayPause) {
+      onRightClick(0);
+    } else if (action == R.id.btn_headerPlayerNextTrack) {
+      onRightClick(1);
+    } else if (action == R.id.btn_headerPlayerPlaybackSpeed) {
+      onRightClick(2);
+    } else if (action == R.id.btn_headerPlayerStopPlayback) {
+      onLeftClick();
+    } else if (action == R.id.btn_headerPlayerOpenPlayer) {
+      onBarClick();
+    } else {
+      return false;
+    }
+    return true;
+  }
+
+  /// Same conditions the pixels are gated by, minus the animated ones: the call bar wins the draw order, the audio
+  /// bar needs a track, and a track is only announced while its section holds the bar. Tweens are left out on
+  /// purpose: nothing calls back when they end, so a node opened on a painted frame would never be closed.
+  private boolean isAudioBarAccessible () {
+    return navigationController != null && playingMessage != null &&
+      !isCurrentSection(SECTION_CALL) && isCurrentSection(SECTION_AUDIO);
+  }
+
+  private boolean isAudioBarAnnounced;
+
+  private void updateAccessibilityNode () {
+    boolean accessible = isAudioBarAccessible();
+    if (accessible || accessible != isAudioBarAnnounced) {
+      isAudioBarAnnounced = accessible;
+      if (headerView != null) {
+        // The header owns no id and never registers itself as a listener, so under AUTO the framework is free to
+        // prune its node, and with it every action. YES is what puts the bar in the tree, AUTO takes it out again.
+        headerView.setImportantForAccessibility(accessible
+          ? View.IMPORTANT_FOR_ACCESSIBILITY_YES
+          : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+        headerView.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED);
       }
     }
   }

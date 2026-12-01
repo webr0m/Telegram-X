@@ -1606,6 +1606,11 @@
   <item type="id" name="btn_playback_speed_1_2" />
   <item type="id" name="btn_playback_speed_1_5" />
   <item type="id" name="btn_playback_speed_2_0" />
+  <item type="id" name="btn_headerPlayerPlayPause" />
+  <item type="id" name="btn_headerPlayerNextTrack" />
+  <item type="id" name="btn_headerPlayerOpenPlayer" />
+  <item type="id" name="btn_headerPlayerStopPlayback" />
+  <item type="id" name="btn_headerPlayerPlaybackSpeed" />
 <!-- region @MadeByLLM("gpt-6-astra", id = "forum-topics", ref = "PR #1095") -->
   <item type="id" name="controller_premiumSettings" />
   <item type="id" name="btn_premiumSettings" />

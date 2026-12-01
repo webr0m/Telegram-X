@@ -2063,6 +2063,12 @@
   <string name="AccessibilityOpenTranslationPlatform">Open translation platform</string>
   <string name="AccessibilitySelectInlineBot">Select inline bot</string>
   <string name="AccessibilityPictureInPicture">Picture-in-picture</string>
+  <string name="AccessibilityPlay">Play</string>
+  <string name="AccessibilityPause">Pause</string>
+  <string name="AccessibilityNextTrack">Next track</string>
+  <string name="AccessibilityOpenPlayer">Open player</string>
+  <string name="AccessibilityStopPlayback">Stop playback</string>
+  <string name="AccessibilityPlaybackSpeedValue">Playback speed: %1$s</string>
   <string name="ClearRecentStickers">Clear Recent Stickers</string>
   <string name="ClearRecentEmojiStatuses">Clear Recent Emoji Statuses</string>
   <string name="CropSquare">Square</string>
