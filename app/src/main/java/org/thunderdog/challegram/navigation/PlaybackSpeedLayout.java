@@ -31,6 +31,7 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.LinearLayout;
 
 import androidx.annotation.DrawableRes;
@@ -449,6 +450,7 @@ public class PlaybackSpeedLayout extends MenuMoreWrapAbstract implements View.On
     private final BoolAnimator isRound;
     private final Counter counter;
     private final Path path = new Path();
+    private String speedText;
 
     public Slider (Context context) {
       super(context);
@@ -488,7 +490,18 @@ public class PlaybackSpeedLayout extends MenuMoreWrapAbstract implements View.On
     public void setCounter (int speed, boolean animated) {
       isRed.setValue(speed < 50, animated);
       isRound.setValue(speed < MAX_SPEED, animated);
-      counter.setCount(speed, false, getSpeedText(speed), animated);
+      speedText = getSpeedText(speed);
+      counter.setCount(speed, false, speedText, animated);
+    }
+
+    /// The number is drawn by `Counter`, and the multiplier glyph is a drawable, so neither reaches an accessibility
+    /// node on its own. `SettingView` consolidates a name and its value into the node text the same way.
+    @Override
+    public void onInitializeAccessibilityNodeInfo (AccessibilityNodeInfo info) {
+      super.onInitializeAccessibilityNodeInfo(info);
+      if (speedText != null) {
+        info.setText(new StringBuilder().append(getText()).append(": ").append(speedText));
+      }
     }
 
     private boolean inFillingMode;
@@ -568,6 +581,15 @@ public class PlaybackSpeedLayout extends MenuMoreWrapAbstract implements View.On
 
     public void setActive (boolean isActive, boolean animated) {
       this.isActive.setValue(isActive, animated);
+    }
+
+    /// The row that holds the current speed is marked only by a painted icon tint, so an accessibility user has no
+    /// way to tell which preset is active. The state is read from the same animator that drives that tint, so the
+    /// node cannot disagree with what is drawn.
+    @Override
+    public void onInitializeAccessibilityNodeInfo (AccessibilityNodeInfo info) {
+      super.onInitializeAccessibilityNodeInfo(info);
+      info.setSelected(isActive.getValue());
     }
 
     public void setDrawable (@DrawableRes int drawableRes) {
