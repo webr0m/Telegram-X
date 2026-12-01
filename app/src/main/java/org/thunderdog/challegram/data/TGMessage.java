@@ -9554,20 +9554,24 @@ public abstract class TGMessage implements InvalidateContentProvider, TdlibDeleg
 
     tdlib.loadMessageEffect(effectId, effect -> {
       TGStickerObj animation = messageEffectAnimationSticker(effect);
-      if (animation == null) {
+      GifFile premiumAnimation = animation == null ? messageEffectPremiumAnimation(effect) : null;
+      if (animation == null && premiumAnimation == null) {
         return;
       }
       executeOnUiThreadOptional(() -> {
         ReactionsOverlayView overlay = context().reactionsOverlayManager();
-        overlay.addOverlay(new ReactionsOverlayView.ReactionInfo(overlay)
-          .setSticker(animation, true)
-          .setPosition(new Point(centerX, centerY), Screen.dp(MESSAGE_EFFECT_SIZE_DP)));
+        ReactionsOverlayView.ReactionInfo info = new ReactionsOverlayView.ReactionInfo(overlay);
+        if (animation != null) {
+          info.setSticker(animation, true);
+        } else {
+          info.setAnimation(premiumAnimation);
+        }
+        overlay.addOverlay(info.setPosition(new Point(centerX, centerY), Screen.dp(MESSAGE_EFFECT_SIZE_DP)));
       });
     });
   }
 
-  /// TGS only: the overlay plays sticker.sticker, and GifFile throws on a WEBP format. Premium-sticker effects keep
-  /// their animation at sticker.full_type.premium_animation, which this path cannot play, so they stay unplayed.
+  /// TGS only: the overlay builds its own GifFile from the sticker, and GifFile throws on a WEBP format.
   private @Nullable TGStickerObj messageEffectAnimationSticker (@Nullable TGMessageEffect effect) {
     TdApi.Sticker sticker = effect != null ? effect.animationSticker() : null;
     if (sticker == null || sticker.sticker == null || sticker.format == null ||
@@ -9575,6 +9579,18 @@ public abstract class TGMessage implements InvalidateContentProvider, TdlibDeleg
       return null;
     }
     return new TGStickerObj(tdlib, sticker, effect.emoji(), new TdApi.StickerTypeRegular());
+  }
+
+  /// The animation of a premium effect is a file rather than a sticker, so it cannot go through TGStickerObj. Its
+  /// format is the format of its own sticker, and that is what picks the decoder: animated means TGS or WEBM, and
+  /// GifFile throws on a WEBP format.
+  private @Nullable GifFile messageEffectPremiumAnimation (@Nullable TGMessageEffect effect) {
+    TdApi.Sticker sticker = effect != null ? effect.premiumSticker() : null;
+    TdApi.File animation = effect != null ? effect.premiumAnimationFile() : null;
+    if (sticker == null || animation == null || !Td.isAnimated(sticker.format)) {
+      return null;
+    }
+    return new GifFile(tdlib, animation, sticker.format);
   }
 
   private static final float MESSAGE_EFFECT_SIZE_DP = 150f;

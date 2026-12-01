@@ -201,6 +201,22 @@ public class ReactionsOverlayView extends ViewGroup {
       return this;
     }
 
+    /// A premium-sticker message effect has no TGStickerObj to render: its animation is the file TDLib puts at
+    /// sticker.fullType.premiumAnimation, and the caller already knows which decoder it needs. Played once, like
+    /// the sticker route above: GifActor stops asking for frames as soon as a playOnce file reports its loop, and
+    /// that report is what setRemoveListener uses to take this layer off screen. Without the flag the animation
+    /// restarts behind a layer that is already leaving.
+    public ReactionInfo setAnimation (GifFile animation) {
+      this.animation = animation;
+      animation.setPlayOnce(true);
+      animation.setLooped(false);
+      animation.setScaleType(ImageFile.FIT_CENTER);
+      animation.setOptimizationMode(GifFile.OptimizationMode.STICKER_PREVIEW);
+      gifReceiver.requestFile(animation);
+      parentView.invalidate();
+      return this;
+    }
+
     public ReactionInfo setEmojiStatusEffect (TGStickerObj sticker) {
       if (sticker != null) {
         AnimatedEmojiDrawable d = new AnimatedEmojiDrawable(parentView);
