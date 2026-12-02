@@ -946,6 +946,7 @@ public class HeaderFilling extends Drawable implements TGLegacyAudioManager.Play
         }
         setCallActiveFactor(callActiveFactor);
       }
+      updateAccessibilityNode();
     }
   }
 
@@ -976,6 +977,7 @@ public class HeaderFilling extends Drawable implements TGLegacyAudioManager.Play
         }
         setCallIncomingFactor(toFactor);
       }
+      updateAccessibilityNode();
     }
   }
 
@@ -1040,6 +1042,7 @@ public class HeaderFilling extends Drawable implements TGLegacyAudioManager.Play
         }
         setCallMuteFactor(toFactor);
       }
+      updateAccessibilityNode();
     }
   }
 
@@ -1251,22 +1254,39 @@ public class HeaderFilling extends Drawable implements TGLegacyAudioManager.Play
   /// The bar is the header's background drawable: it owns no child view, so nothing it paints, neither the play
   /// state nor the three controls, reaches a screen reader unless the header it is painted on reports it. Each
   /// label reads the field that picks the pixels (`isAudioPlaying` drives the play/pause path, `speedText` the
-  /// counter), and every action runs the same method a tap runs, so the node cannot offer what the screen does not.
+  /// counter, `isCallPendingIncoming` the rotated hang-up icon), and every action runs the same method a tap
+  /// runs, so the node cannot offer what the screen does not. One node carries the section that holds the bar,
+  /// the same way `onRightClick` dispatches on `ongoingSections`.
   public void onInitializeAccessibilityNodeInfo (AccessibilityNodeInfo info) {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP || !isAudioBarAccessible()) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
+      return;
+    }
+    boolean isCallBar = isCallBarAccessible();
+    if (!isCallBar && !isAudioBarAccessible()) {
       return;
     }
     AccessibilityNodeInfoCompat node = AccessibilityNodeInfoCompat.wrap(info);
-    node.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.btn_headerPlayerPlayPause, Lang.getString(isAudioPlaying ? R.string.AccessibilityPause : R.string.AccessibilityPlay)));
-    node.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.btn_headerPlayerNextTrack, Lang.getString(R.string.AccessibilityNextTrack)));
-    node.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.btn_headerPlayerOpenPlayer, Lang.getString(R.string.AccessibilityOpenPlayer)));
-    node.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.btn_headerPlayerStopPlayback, Lang.getString(R.string.AccessibilityStopPlayback)));
-    if (speedText != null) {
-      node.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.btn_headerPlayerPlaybackSpeed, Lang.getString(R.string.AccessibilityPlaybackSpeedValue, speedText)));
+    if (isCallBar) {
+      node.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.btn_headerCallAnswerHangUp, Lang.getString(isCallPendingIncoming ? R.string.AnswerCall : R.string.HangUp)));
+      if (!isCallPendingIncoming) {
+        node.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.btn_headerCallMute, Lang.getString(isCallMuted ? R.string.Unmute : R.string.Mute)));
+      }
+      node.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.btn_headerCallOpen, Lang.getString(R.string.ShowCall)));
+    } else {
+      node.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.btn_headerPlayerPlayPause, Lang.getString(isAudioPlaying ? R.string.AccessibilityPause : R.string.AccessibilityPlay)));
+      node.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.btn_headerPlayerNextTrack, Lang.getString(R.string.AccessibilityNextTrack)));
+      node.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.btn_headerPlayerOpenPlayer, Lang.getString(R.string.AccessibilityOpenPlayer)));
+      node.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.btn_headerPlayerStopPlayback, Lang.getString(R.string.AccessibilityStopPlayback)));
+      if (speedText != null) {
+        node.addAction(new AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.btn_headerPlayerPlaybackSpeed, Lang.getString(R.string.AccessibilityPlaybackSpeedValue, speedText)));
+      }
     }
   }
 
   public boolean performAccessibilityAction (int action, @Nullable Bundle arguments) {
+    if (isCallBarAccessible()) {
+      return performCallBarAction(action);
+    }
     if (!isAudioBarAccessible()) {
       return false;
     }
@@ -1286,6 +1306,21 @@ public class HeaderFilling extends Drawable implements TGLegacyAudioManager.Play
     return true;
   }
 
+  /// The three calls a tap on the call bar makes, and no condition of its own: `onRightClick(0)` already refuses
+  /// to mute a pending incoming call, so an action cannot do more than the icon drawn in that spot.
+  private boolean performCallBarAction (int action) {
+    if (action == R.id.btn_headerCallAnswerHangUp) {
+      onLeftClick();
+    } else if (action == R.id.btn_headerCallMute) {
+      onRightClick(0);
+    } else if (action == R.id.btn_headerCallOpen) {
+      onBarClick();
+    } else {
+      return false;
+    }
+    return true;
+  }
+
   /// Same conditions the pixels are gated by, minus the animated ones: the call bar wins the draw order, the audio
   /// bar needs a track, and a track is only announced while its section holds the bar. Tweens are left out on
   /// purpose: nothing calls back when they end, so a node opened on a painted frame would never be closed.
@@ -1294,12 +1329,18 @@ public class HeaderFilling extends Drawable implements TGLegacyAudioManager.Play
       !isCurrentSection(SECTION_CALL) && isCurrentSection(SECTION_AUDIO);
   }
 
-  private boolean isAudioBarAnnounced;
+  /// `isCallActive` is the field the call ends by: `buildCall` clears it as soon as the call is finished, so this
+  /// gate closes itself without waiting for the bar to be hidden.
+  private boolean isCallBarAccessible () {
+    return navigationController != null && call != null && isCallActive && isCurrentSection(SECTION_CALL);
+  }
+
+  private boolean isBarNodeAnnounced;
 
   private void updateAccessibilityNode () {
-    boolean accessible = isAudioBarAccessible();
-    if (accessible || accessible != isAudioBarAnnounced) {
-      isAudioBarAnnounced = accessible;
+    boolean accessible = isAudioBarAccessible() || isCallBarAccessible();
+    if (accessible || accessible != isBarNodeAnnounced) {
+      isBarNodeAnnounced = accessible;
       if (headerView != null) {
         // The header owns no id and never registers itself as a listener, so under AUTO the framework is free to
         // prune its node, and with it every action. YES is what puts the bar in the tree, AUTO takes it out again.

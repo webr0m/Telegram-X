@@ -1159,8 +1159,8 @@ public class HeaderView extends FrameLayoutFix implements View.OnClickListener, 
 
   // Accessibility
 
-  /// The player bar is this header's background and owns no child view, so its controls exist for a screen reader
-  /// only as actions of this node; HeaderFilling builds them from the very fields it paints with.
+  /// The ongoing bar is this header's background and owns no child view, so its controls, player or call, exist
+  /// for a screen reader only as actions of this node; HeaderFilling builds them from the very fields it paints with.
   @Override
   public void onInitializeAccessibilityNodeInfo (AccessibilityNodeInfo info) {
     super.onInitializeAccessibilityNodeInfo(info);

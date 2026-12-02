@@ -1611,6 +1611,9 @@
   <item type="id" name="btn_headerPlayerOpenPlayer" />
   <item type="id" name="btn_headerPlayerStopPlayback" />
   <item type="id" name="btn_headerPlayerPlaybackSpeed" />
+  <item type="id" name="btn_headerCallAnswerHangUp" />
+  <item type="id" name="btn_headerCallMute" />
+  <item type="id" name="btn_headerCallOpen" />
 <!-- region @MadeByLLM("gpt-6-astra", id = "forum-topics", ref = "PR #1095") -->
   <item type="id" name="controller_premiumSettings" />
   <item type="id" name="btn_premiumSettings" />
