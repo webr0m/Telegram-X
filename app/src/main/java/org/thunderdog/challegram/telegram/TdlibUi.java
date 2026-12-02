@@ -154,6 +154,7 @@ import org.thunderdog.challegram.ui.SettingsLanguageTranslateController;
 import org.thunderdog.challegram.ui.SettingsLogOutController;
 import org.thunderdog.challegram.ui.SettingsNetworkStatsController;
 import org.thunderdog.challegram.ui.SettingsNotificationController;
+import org.thunderdog.challegram.ui.SettingsPasskeysController;
 import org.thunderdog.challegram.ui.SettingsPhoneController;
 import org.thunderdog.challegram.ui.SettingsPrivacyController;
 import org.thunderdog.challegram.ui.SettingsPrivacyKeyController;
@@ -5283,8 +5284,13 @@ public class TdlibUi extends Handler {
                   unsupported.run();
                   break;
 
-                case "passkey":
+                case "passkey": {
+                  result = new SettingsPasskeysController(context.context(), tdlib);
+                  break;
+                }
                 case "passkey/create":
+                  unsupported.run();
+                  break;
 
                 case "self-destruct":
 

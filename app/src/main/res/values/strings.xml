@@ -7131,4 +7131,14 @@
   <string name="TgxWelcomeMessageDeleteAllConfirm">Delete all welcome messages of this chat?</string>
   <string name="TgxWelcomeMessageLimit">Up to %1$s welcome messages can be set up in this chat.</string>
   <string name="TgxWelcomeMessageEmpty">Enter the text of the message.</string>
+  <string name="TgxPasskeys">Passkeys</string>
+  <string name="TgxPasskeysHint">Passkeys let you sign in to your account without a confirmation code. Remove any passkey you do not recognize.</string>
+  <string name="TgxPasskeysEmpty">You haven\'t created any passkeys yet.</string>
+  <string name="TgxPasskeysLoadFailed">Couldn\'t load your passkeys.</string>
+  <string name="TgxPasskeyUntitled">Unnamed passkey</string>
+  <string name="TgxPasskeyAddedOn">Added %1$s</string>
+  <string name="TgxPasskeyLastUsed">Last used %1$s</string>
+  <string name="TgxPasskeyNeverUsed">Never used</string>
+  <string name="TgxPasskeysSwipeHint">Swipe a passkey to remove it.</string>
+  <string name="TgxPasskeyDeleteConfirm">Remove this passkey?</string>
 </resources>

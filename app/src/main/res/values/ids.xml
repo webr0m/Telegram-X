@@ -1775,5 +1775,8 @@
   <item type="id" name="btn_tgxWelcomeEdit" />
   <item type="id" name="btn_tgxWelcomeDelete" />
   <item type="id" name="btn_tgxWelcomeDeleteAll" />
+  <item type="id" name="controller_tgxPasskeys" />
+  <item type="id" name="btn_tgxPasskey" />
+  <item type="id" name="btn_tgxPasskeysReload" />
 </resources>
 <!-- endregion -->
