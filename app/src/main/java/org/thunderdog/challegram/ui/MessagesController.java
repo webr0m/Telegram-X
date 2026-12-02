@@ -12477,6 +12477,8 @@ public class MessagesController extends ViewController<MessagesController.Argume
         getInputSuggestedPostInfo(replyInfo),
         obtainSilentMode()
       );
+      // This shortcut never asks: it carries whatever effect the composer of the target chat already has armed.
+      applyPendingMessageEffect(sendOptions);
       tdlib.forwardMessage(chat.id, topicId, message.chatId, message.id, sendOptions);
     }
   }
