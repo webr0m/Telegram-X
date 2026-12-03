@@ -23,9 +23,11 @@ When a network requires authentication, stop the service and run:
 .venv/Scripts/python social_feeds.py login instagram
 ```
 
-Sign in **directly on the network's own site**, in the browser opened by the command. Handle consent or account verification yourself. Close that browser when finished. The program never asks for passwords, imports another browser's cookies or bypasses an access challenge. Each network uses an independent persistent profile. A saved session may expire or be denied by the network; login is a prerequisite, not a guarantee of access.
+Sign in **directly on the network's own site**, in the browser opened by the command. Handle consent or account verification yourself. Keep the window open until its **TGX** tab says **Sesión guardada**. Finish any verification on the site, then close that window. A window closed before a checkpoint was saved exits with an error instead of advancing to another network. The program never asks for passwords, imports another browser's cookies or bypasses an access challenge. Each network uses an independent profile. A saved session may expire or be denied by the network; login is a prerequisite, not a guarantee of access.
 
 `social_feeds.py login-all` opens these three isolated browsers sequentially; close each completed sign-in window to continue to the next network.
+
+Session-only cookies may disappear when Chromium exits. The service therefore checkpoints the selected network's cookies and Local Storage explicitly, encrypts them with Fernet and restores them before reading posts. It excludes other domains and IndexedDB caches. On Windows, the independent encryption key is protected with the current OS user's DPAPI; on other systems the key is a private mode-0600 file. These keys are separate from the API access key and are never sent to the phone. Keep the entire state directory private and out of backups shared with other people. Moving the Windows state to a different machine or OS account requires signing in again. Login and the reader both use the full `chromium` channel, including its supported new headless mode, rather than mixing full Chromium and the separate headless shell.
 
 Start the service:
 

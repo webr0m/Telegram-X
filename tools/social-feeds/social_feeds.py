@@ -14,6 +14,7 @@ import time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, parse_qs
+from session_store import SessionStore, SessionError
 
 HERE = Path(__file__).resolve().parent
 STATE = Path(os.environ.get('TGX_SOCIAL_STATE', str(HERE / '.state'))).resolve()
@@ -72,13 +73,21 @@ class BrowserReader:
         self.playwright = None
         self.contexts = {}
         self.locks = {network: asyncio.Lock() for network in NETWORKS}
+        self.sessions = SessionStore(STATE)
 
     async def context(self, network):
         if self.playwright is None:
             from playwright.async_api import async_playwright
             self.playwright = await async_playwright().start()
         if network not in self.contexts:
-            self.contexts[network] = await self.playwright.chromium.launch_persistent_context(str(STATE / network), headless=True, locale='en-US', viewport={'width': 1280, 'height': 1000})
+            context = await self.playwright.chromium.launch_persistent_context(str(STATE / network), channel='chromium', headless=True, locale='en-US', viewport={'width': 1280, 'height': 1000})
+            try:
+                state = self.sessions.load(network)
+                if state: await context.set_storage_state(state)
+            except Exception:
+                await context.close()
+                raise FeedError('session_required', 409)
+            self.contexts[network] = context
         return self.contexts[network]
 
     async def read(self, network, user):
@@ -109,6 +118,7 @@ class BrowserReader:
                 if not posts:
                     failure = state_error(snapshot)
                     if failure: raise failure
+                await self.sessions.capture(context, network)
                 return posts
             finally: await page.close()
 
@@ -203,18 +213,52 @@ class Handler(BaseHTTPRequestHandler):
         try: self.wfile.write(data)
         except (BrokenPipeError,ConnectionResetError): pass
 
+async def checkpoint_session(context, network, sessions, progress, status_page):
+    while True:
+        try:
+            if await sessions.capture(context, network) and not progress['saved']:
+                progress['saved'] = True
+                print(f'{network}: encrypted session checkpoint saved. Finish any verification on the site before closing.',flush=True)
+                if not status_page.is_closed():
+                    await status_page.evaluate("document.title='TGX: sesión guardada';document.querySelector('#status').textContent='Sesión guardada y cifrada. Termina cualquier verificación pendiente en la red y cierra esta ventana para continuar.'")
+        except SessionError:
+            print(f'{network}: could not save session; do not close the browser yet.',flush=True)
+            if not status_page.is_closed():
+                await status_page.evaluate("document.title='TGX: error al guardar';document.querySelector('#status').textContent='No se pudo cifrar o guardar la sesión. No cierres esta ventana todavía.'")
+            return
+        except Exception:
+            # Sign-in redirects can invalidate a frame's execution context; keep trying.
+            pass
+        await asyncio.sleep(.5)
+
 async def login(network):
     from playwright.async_api import async_playwright
     async with async_playwright() as pw:
-        context = await pw.chromium.launch_persistent_context(str(STATE / network), headless=False, locale='en-US')
+        context = await pw.chromium.launch_persistent_context(str(STATE / network), channel='chromium', headless=False, locale='en-US')
+        sessions = SessionStore(STATE)
+        try:
+            state = sessions.load(network)
+            if state: await context.set_storage_state(state)
+        except SessionError:
+            print(f'{network}: previous checkpoint cannot be restored; sign in again.',flush=True)
+        status_page = await context.new_page()
+        await status_page.set_content('<html><title>TGX: sesión pendiente</title><h2>TGX — '+network+'</h2><p id="status">Inicia sesión en la pestaña de la red. Espera a que esta pestaña indique Sesión guardada antes de cerrar la ventana.</p></html>')
+        progress = {'saved': False}
+        saving = asyncio.create_task(checkpoint_session(context, network, sessions, progress, status_page))
         page = await context.new_page()
         try: await page.goto(NETWORKS[network].format(user=''), wait_until='domcontentloaded', timeout=20000)
         except Exception: print('Finish opening the official site in this browser if it has not loaded.',flush=True)
         print(f'{network}: sign in directly in the browser. No passwords or cookies are requested by this tool. Close the browser when finished.',flush=True)
         try: await page.wait_for_event('close', timeout=0)
         finally:
+            saving.cancel()
+            try: await saving
+            except asyncio.CancelledError: pass
             try: await context.close()
             except Exception: pass
+        if not progress['saved']:
+            print(f'{network}: no authenticated checkpoint was saved. Sign-in is not complete; the next network was not opened.',flush=True)
+        return progress['saved']
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -230,9 +274,11 @@ def main():
         print('Access key file:',secret);return
     if args.command=='login':
         if not args.network: parser.error('login requires a network')
-        asyncio.run(login(args.network));return
+        if not asyncio.run(login(args.network)): raise SystemExit(2)
+        return
     if args.command=='login-all':
-        for network in NETWORKS: asyncio.run(login(network))
+        for network in NETWORKS:
+            if not asyncio.run(login(network)): raise SystemExit(2)
         return
     if not secret.exists(): parser.error('Run init first; no unauthenticated service will be started')
     key=secret.read_text(encoding='utf-8').strip()

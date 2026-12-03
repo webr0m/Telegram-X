@@ -2,10 +2,13 @@ import asyncio
 from datetime import datetime, timezone, timedelta
 import json
 import threading
+import tempfile
+from pathlib import Path
 import unittest
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 import social_feeds as feeds
+from session_store import SessionStore, SessionError, filtered_state, has_session
 
 KEY = 'fixture-only-key-not-for-a-live-server-173'
 def posts(network='x', count=30):
@@ -102,5 +105,86 @@ class BrowserExtractionTests(unittest.IsolatedAsyncioTestCase):
                 await page.set_content('<a href="https://www.instagram.com/nasa/">Profile</a><p>Log in</p>')
                 self.assertFalse((await page.evaluate(feeds.EXTRACT))['posts'])
             finally: await browser.close()
+
+class SessionTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary=tempfile.TemporaryDirectory(prefix='tgx-session-test-')
+        self.root=Path(self.temporary.name); self.store=SessionStore(self.root)
+        self.state={'cookies':[{'name':'auth_token','value':'synthetic-session-credential','domain':'.x.com','path':'/','expires':-1,'httpOnly':True,'secure':True,'sameSite':'Lax'}],'origins':[{'origin':'https://x.com','localStorage':[{'name':'fixture','value':'synthetic-origin-secret'}]}]}
+    def tearDown(self): self.temporary.cleanup()
+    def test_encrypted_roundtrip_without_api_key(self):
+        self.assertTrue(self.store.save('x',self.state))
+        data=(self.root/'x/session-state.enc').read_bytes()
+        self.assertNotIn(b'synthetic-session-credential',data);self.assertNotIn(b'synthetic-origin-secret',data)
+        self.assertEqual(self.store.load('x'),self.state)
+        self.assertFalse((self.root/'access-key.txt').exists())
+    def test_only_the_selected_network_is_exported(self):
+        self.state['cookies'] += [{'name':'other','value':'not-exported','domain':'.google.com'},{'name':'auth_token','value':'not-exported','domain':'.evilx.com'}]
+        self.state['origins'] += [{'origin':'https://accounts.google.com','localStorage':[]}]
+        self.store.save('x',self.state)
+        state=self.store.load('x')
+        self.assertEqual(len(state['cookies']),1);self.assertEqual(len(state['origins']),1)
+    def test_tampered_and_cross_network_checkpoints_rejected(self):
+        self.store.save('x',self.state);data=(self.root/'x/session-state.enc').read_bytes()
+        (self.root/'facebook').mkdir();(self.root/'facebook/session-state.enc').write_bytes(data)
+        with self.assertRaises(SessionError): self.store.load('facebook')
+        (self.root/'x/session-state.enc').write_bytes(data[:20]+b'X'+data[21:])
+        with self.assertRaises(SessionError): self.store.load('x')
+    def test_logged_out_snapshot_does_not_erase_last_checkpoint(self):
+        self.store.save('x',self.state)
+        self.assertFalse(self.store.save('x',{'cookies':[],'origins':[]}))
+        self.assertEqual(self.store.load('x'),self.state)
+    def test_each_network_has_its_own_restorable_marker(self):
+        for network,marker in {'x':'auth_token','facebook':'c_user','instagram':'sessionid'}.items():
+            domain={'x':'.x.com','facebook':'.facebook.com','instagram':'.instagram.com'}[network]
+            state={'cookies':[{'name':marker,'value':'synthetic-'+network,'domain':domain,'path':'/','expires':-1}],'origins':[]}
+            self.assertTrue(self.store.save(network,state));self.assertEqual(self.store.load(network),state)
+    def test_checkpoint_excludes_unneeded_browser_databases(self):
+        self.state['origins'][0]['indexedDB']=[{'name':'unrelated-cached-content','stores':[]}]
+        self.store.save('x',self.state)
+        self.assertNotIn('indexedDB',self.store.load('x')['origins'][0])
+
+class BrowserSessionTests(unittest.IsolatedAsyncioTestCase):
+    async def test_checkpoint_recovers_from_sign_in_navigation(self):
+        saved=asyncio.Event()
+        class Context:
+            calls=0
+            async def storage_state(self,**kwargs):
+                self.calls+=1
+                if self.calls<3: raise RuntimeError('Navigation invalidated a frame')
+                return {'cookies':[{'name':'auth_token','value':'synthetic-transient-session','domain':'.x.com','path':'/','expires':-1}],'origins':[]}
+        class Status:
+            def is_closed(self): return False
+            async def evaluate(self,script): saved.set()
+        with tempfile.TemporaryDirectory(prefix='tgx-checkpoint-test-') as raw:
+            context=Context();store=SessionStore(raw);progress={'saved':False}
+            task=asyncio.create_task(feeds.checkpoint_session(context,'x',store,progress,Status()))
+            try:
+                await asyncio.wait_for(saved.wait(),3)
+                self.assertTrue(progress['saved']);self.assertTrue(has_session('x',store.load('x')))
+            finally:
+                task.cancel()
+                with self.assertRaises(asyncio.CancelledError): await task
+    async def test_session_only_cookies_and_origin_storage_survive_restart(self):
+        from playwright.async_api import async_playwright
+        with tempfile.TemporaryDirectory(prefix='tgx-browser-session-') as raw:
+            root=Path(raw);store=SessionStore(root)
+            async with async_playwright() as pw:
+                context=await pw.chromium.launch_persistent_context(str(root/'browser'),channel='chromium',headless=True)
+                try:
+                    await context.add_cookies([{'name':'auth_token','value':'synthetic-browser-session','domain':'.x.com','path':'/','httpOnly':True,'secure':True,'sameSite':'Lax'}])
+                    await context.route('https://x.com/**',lambda route:route.fulfill(body='<html>Session fixture</html>',content_type='text/html'))
+                    page=await context.new_page();await page.goto('https://x.com/fixture')
+                    await page.evaluate("localStorage.setItem('fixture','synthetic-local-state')")
+                    self.assertTrue(await store.capture(context,'x'))
+                finally: await context.close()
+                context=await pw.chromium.launch_persistent_context(str(root/'browser'),channel='chromium',headless=True)
+                try:
+                    state=store.load('x');await context.set_storage_state(state)
+                    self.assertTrue(has_session('x',await context.storage_state()))
+                    await context.route('https://x.com/**',lambda route:route.fulfill(body='<html>Restored fixture</html>',content_type='text/html'))
+                    page=await context.new_page();await page.goto('https://x.com/fixture')
+                    self.assertEqual(await page.evaluate("localStorage.getItem('fixture')"),'synthetic-local-state')
+                finally: await context.close()
 
 if __name__=='__main__': unittest.main(verbosity=2)
