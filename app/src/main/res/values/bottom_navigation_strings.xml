@@ -21,7 +21,7 @@
   <string name="TgxNewsRefresh">Refresh news</string>
   <string name="TgxNewsMore">Load more posts</string>
   <string name="TgxNewsSources">News sources</string>
-  <string name="TgxNewsSourcesHint">Choose Telegram channels, RSS/Atom feeds or X, Facebook and Instagram accounts by username. Social accounts need read access configured in Social feed connections. Sources and connections are separate for each Telegram account. External sources are contacted when refreshing News.</string>
+  <string name="TgxNewsSourcesHint">Add Telegram channels, RSS/Atom feeds or X, Facebook and Instagram accounts by username. Adding a social source does not require signing in to that network. Configure Social feed connections to load its posts when needed. Sources are saved separately for each Telegram account.</string>
   <string name="TgxNewsAddChannel">Add Telegram channel</string>
   <string name="TgxNewsAddRss">Add RSS / Atom feed</string>
   <string name="TgxNewsSourceEnabled">Enabled</string>

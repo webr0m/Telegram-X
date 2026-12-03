@@ -21,7 +21,7 @@
   <string name="TgxNewsRefresh">Actualizar noticias</string>
   <string name="TgxNewsMore">Cargar más publicaciones</string>
   <string name="TgxNewsSources">Fuentes de noticias</string>
-  <string name="TgxNewsSourcesHint">Elige canales de Telegram, feeds RSS/Atom o cuentas de X, Facebook e Instagram por su usuario. Las cuentas sociales necesitan acceso de lectura configurado en Conexiones de fuentes sociales. Las fuentes y conexiones se guardan por separado para cada cuenta de Telegram. Las fuentes externas se consultan al actualizar Noticias.</string>
+  <string name="TgxNewsSourcesHint">Añade canales de Telegram, feeds RSS/Atom o cuentas de X, Facebook e Instagram por su usuario. Añadir una fuente social no exige iniciar sesión en esa red. Configura Conexiones de fuentes sociales para cargar sus publicaciones cuando sea necesario. Las fuentes se guardan por separado para cada cuenta de Telegram.</string>
   <string name="TgxNewsAddChannel">Añadir canal de Telegram</string>
   <string name="TgxNewsAddRss">Añadir feed RSS / Atom</string>
   <string name="TgxNewsSourceEnabled">Activada</string>

@@ -3,7 +3,7 @@
   <string name="TgxNewsSocialUsername">Nombre de usuario o @usuario</string>
   <string name="TgxNewsInvalidUsername">Introduce sólo un usuario válido para esta red, sin la URL del perfil.</string>
   <string name="TgxNewsSocialAccess">Conexiones de fuentes sociales</string>
-  <string name="TgxNewsAccessHint">Conecta tu propio servicio de fuentes una vez y añade cuentas de X, Facebook e Instagram sólo por su usuario. El servicio lee las publicaciones en un navegador y conserva en tu servidor las sesiones que necesiten iniciar sesión. Las credenciales se cifran en este dispositivo. Incluso las cuentas públicas pueden exigir iniciar sesión; las cuentas no disponibles se indican como errores.</string>
+  <string name="TgxNewsAccessHint">Añade fuentes de X, Facebook e Instagram sólo por su usuario, sin iniciar sesión. Configura esta conexión para actualizar sus publicaciones. Tu servicio conserva en el servidor las sesiones que una red necesite para leer, para que puedas reutilizarlas. Las credenciales se cifran en este dispositivo. La fuente sigue añadida aunque no se puedan cargar sus publicaciones.</string>
   <string name="TgxNewsDirectAccessHint">Acceso directo opcional a las API, usado sólo si no hay una dirección de servicio configurada: X necesita lectura de publicaciones; Facebook admite páginas con los permisos requeridos; Instagram requiere acceso Business Discovery a cuentas profesionales y el ID de tu cuenta autorizada.</string>
   <string name="TgxNewsServiceUrl">Dirección de tu servicio</string>
   <string name="TgxNewsServiceKey">Clave de acceso a tu servicio</string>
@@ -11,7 +11,7 @@
   <string name="TgxNewsServiceKeyHint">Clave de acceso de tu servicio. Deja vacío para eliminar.</string>
   <string name="TgxNewsOwnService">Servicio propio de fuentes sociales</string>
   <string name="TgxNewsServiceSetup">Inicia tools/social-feeds en tu PC o servidor. Ejecuta social_feeds.py init y después social_feeds.py login x (o facebook / instagram) para iniciar sesión directamente en su navegador. Cierra ese navegador antes de iniciar social_feeds.py serve. Introduce aquí la dirección del servicio y su clave de acceso. El servicio debe permanecer encendido. Usa HTTPS fuera de tu red local.</string>
-  <string name="TgxNewsSessionRequired">Inicia sesión en esta red con el navegador de tu servidor de fuentes y actualiza.</string>
+  <string name="TgxNewsSessionRequired">La fuente está añadida. Esta red pide iniciar sesión en tu servidor para actualizar sus publicaciones.</string>
   <string name="TgxNewsCursorExpired">Esta página ha caducado. Actualiza Noticias para obtener las últimas publicaciones.</string>
   <string name="TgxNewsAccessSession">En versiones anteriores a Android 6.0, las credenciales sólo se conservan hasta que se cierre el proceso de la app.</string>
   <string name="TgxNewsAccessMissing">Sin configurar</string>
@@ -22,7 +22,7 @@
   <string name="TgxNewsAccessSaveFailed">No se pudo guardar el acceso. Revisa el valor y el almacenamiento seguro del dispositivo.</string>
   <string name="TgxNewsAccessHelp">Cómo obtener acceso</string>
   <string name="TgxNewsAccessClear">Eliminar todas las credenciales de fuentes sociales de esta cuenta de Telegram</string>
-  <string name="TgxNewsConnectRequired">Configura esta red en Conexiones de fuentes sociales.</string>
+  <string name="TgxNewsConnectRequired">La fuente está añadida. Conecta tu servicio para cargar sus publicaciones.</string>
   <string name="TgxNewsAccessExpired">Acceso caducado o inválido. Reemplaza el token en Conexiones de fuentes sociales.</string>
   <string name="TgxNewsAccessDenied">La API no permite leer esta cuenta. Revisa los permisos y si admite este tipo de cuenta.</string>
   <string name="TgxNewsAccountNotFound">No se encontró la cuenta.</string>

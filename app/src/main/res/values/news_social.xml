@@ -9,7 +9,7 @@
   <string name="TgxNewsSocialUsername">Username or @username</string>
   <string name="TgxNewsInvalidUsername">Enter only a valid username for this network, without a profile URL.</string>
   <string name="TgxNewsSocialAccess">Social feed connections</string>
-  <string name="TgxNewsAccessHint">Connect your own social feed service once, then add X, Facebook and Instagram feeds using only their username. The service reads posts in a browser and keeps any required sign-in sessions on your server. Credentials are encrypted on this device. Public accounts may also require sign-in; unavailable accounts are reported as errors.</string>
+  <string name="TgxNewsAccessHint">Add X, Facebook and Instagram sources using only their username, without signing in. Configure this connection to update their posts. Your feed service stores any sessions required for reading on your server, so you can reuse them. Credentials are encrypted on this device. A source remains added when its posts cannot be loaded.</string>
   <string name="TgxNewsDirectAccessHint">Optional direct API access, used only when no service address is configured: X needs timeline read access; Facebook supports Pages with the required permissions; Instagram requires Business Discovery access to professional accounts and your authorized account ID.</string>
   <string name="TgxNewsServiceUrl">Your service address</string>
   <string name="TgxNewsServiceKey">Your service access key</string>
@@ -17,7 +17,7 @@
   <string name="TgxNewsServiceKeyHint">Access key from your service. Leave empty to remove.</string>
   <string name="TgxNewsOwnService">Own social feed service</string>
   <string name="TgxNewsServiceSetup">Start tools/social-feeds on your computer or server. Run social_feeds.py init, then social_feeds.py login x (or facebook / instagram) to sign in directly in its browser. Close the login browser before starting social_feeds.py serve. Enter the service address and access key here. The service needs to remain running. Use HTTPS outside your local network.</string>
-  <string name="TgxNewsSessionRequired">Sign in to this network using the browser on your feed server, then refresh.</string>
+  <string name="TgxNewsSessionRequired">The source is added. This network requires sign-in on your feed server to update its posts.</string>
   <string name="TgxNewsCursorExpired">This page has expired. Refresh News to fetch the latest posts.</string>
   <string name="TgxNewsAccessSession">On Android versions older than 6.0, credentials are kept only until the app process exits.</string>
   <string name="TgxNewsAccessMissing">Not configured</string>
@@ -28,7 +28,7 @@
   <string name="TgxNewsAccessSaveFailed">Could not save access. Check the value and device secure storage.</string>
   <string name="TgxNewsAccessHelp">How to obtain access</string>
   <string name="TgxNewsAccessClear">Remove all social feed credentials for this Telegram account</string>
-  <string name="TgxNewsConnectRequired">Configure this network in Social feed connections.</string>
+  <string name="TgxNewsConnectRequired">The source is added. Connect your feed service to load its posts.</string>
   <string name="TgxNewsAccessExpired">Access expired or invalid. Replace the token in Social feed connections.</string>
   <string name="TgxNewsAccessDenied">The API does not permit reading this account. Check permissions and whether this account type is supported.</string>
   <string name="TgxNewsAccountNotFound">Account not found.</string>

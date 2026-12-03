@@ -37,7 +37,9 @@ Start the service:
 
 It listens on `127.0.0.1:8769` by default. To serve another device, put it behind an HTTPS reverse proxy and keep the bearer-key requirement enabled; control access with the host firewall. Do not expose the browser profile directory. The Android app requires HTTPS except for three local development hosts in debug builds (`localhost`, `127.0.0.1`, `10.0.2.2`). An Android emulator reaches a service on the host at `http://10.0.2.2:8769`. An arbitrary LAN HTTP address is not accepted.
 
-In TGX: **News → News sources → Social feed connections**, enter the service address and the contents of `access-key.txt`. Then **Add X / Facebook / Instagram**, select the network and type `username` or `@username`. API tokens below the service settings are an optional alternative; they are not needed for this service. The server must remain running when TGX refreshes.
+In TGX: **News → News sources → Add X / Facebook / Instagram**, select the network and type `username` or `@username`. Adding the source is local and does not require signing in, an API token or a running server. It remains saved if reading posts is unavailable.
+
+To load posts, use **Social feed connections**, enter the service address and the contents of `access-key.txt`. A network may require signing in on the server for reading; these sessions are saved as described above. API tokens below the service settings are an optional alternative; they are not needed for this service. The server must remain running when TGX refreshes.
 
 ## Contract and behavior
 
