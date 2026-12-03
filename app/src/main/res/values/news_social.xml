@@ -1,6 +1,8 @@
 <resources>
   <item name="controller_tgxNewsSocialAccess" type="id" />
   <item name="btn_tgxNewsAddSocial" type="id" />
+  <item name="btn_tgxNewsAddGroup" type="id" />
+  <item name="btn_tgxNewsAddTopic" type="id" />
   <item name="btn_tgxNewsSocialAccess" type="id" />
   <item name="btn_tgxNewsAccessField" type="id" />
   <item name="btn_tgxNewsAccessClear" type="id" />

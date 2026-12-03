@@ -15,14 +15,18 @@
   <string name="TgxBottomNavigationCustomize">Customize navigation</string>
   <string name="TgxNews">News</string>
   <string name="TgxNewsFollowing">Posts from your channels</string>
-  <string name="TgxNewsHint">Posts from your channels, RSS/Atom feeds and connected social accounts. Tap to open the original.</string>
-  <string name="TgxNewsEmpty">No posts yet. Add a channel, RSS/Atom feed or social account in News sources.</string>
+  <string name="TgxNewsHint">Posts from your channels, groups and forum topics, RSS/Atom feeds and connected social accounts. Tap to open the original.</string>
+  <string name="TgxNewsEmpty">No posts yet. Add a channel, group, forum topic, RSS/Atom feed or social account in News sources.</string>
   <string name="TgxNewsFailed">Could not load channel posts. Tap to retry.</string>
   <string name="TgxNewsRefresh">Refresh news</string>
   <string name="TgxNewsMore">Load more posts</string>
   <string name="TgxNewsSources">News sources</string>
-  <string name="TgxNewsSourcesHint">Add Telegram channels, RSS/Atom feeds or X, Facebook and Instagram accounts by username. Adding a social source does not require signing in to that network. Configure Social feed connections to load its posts when needed. Sources are saved separately for each Telegram account.</string>
+  <string name="TgxNewsSourcesHint">Add Telegram channels, public groups or a forum topic by a t.me message link, RSS/Atom feeds, or X, Facebook and Instagram accounts by username. Adding a social source does not require signing in to that network. Configure Social feed connections to load its posts when needed. Sources are saved separately for each Telegram account.</string>
   <string name="TgxNewsAddChannel">Add Telegram channel</string>
+  <string name="TgxNewsAddGroup">Add Telegram group</string>
+  <string name="TgxNewsAddTopic">Add forum topic</string>
+  <string name="TgxNewsGroupUsername">Public group username or @username</string>
+  <string name="TgxNewsTopicLink">Link to a forum topic message (t.me/...)</string>
   <string name="TgxNewsAddRss">Add RSS / Atom feed</string>
   <string name="TgxNewsSourceEnabled">Enabled</string>
   <string name="TgxNewsSourceDisabled">Disabled</string>
@@ -30,7 +34,9 @@
   <string name="TgxNewsDisableSource">Disable source</string>
   <string name="TgxNewsEditSource">Change source</string>
   <string name="TgxNewsRenameSource">Rename source</string>
-  <string name="TgxNewsInvalidSource">Enter an HTTP(S) feed URL or a public Telegram channel.</string>
+  <string name="TgxNewsInvalidSource">Enter an HTTP(S) feed URL or a public Telegram channel/group username.</string>
+  <string name="TgxNewsInvalidGroup">Enter a valid public group username, without the profile URL.</string>
+  <string name="TgxNewsInvalidTopic">Enter a valid t.me link to a message inside a forum topic.</string>
   <string name="TgxNewsDuplicateSource">This source is already added, or the limit of 20 sources has been reached.</string>
   <string name="TgxNewsSourceErrors">Could not refresh: %1$s</string>
 </resources>

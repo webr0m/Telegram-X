@@ -15,14 +15,18 @@
   <string name="TgxBottomNavigationCustomize">Personalizar navegación</string>
   <string name="TgxNews">Noticias</string>
   <string name="TgxNewsFollowing">Publicaciones de tus canales</string>
-  <string name="TgxNewsHint">Publicaciones de tus canales, feeds RSS/Atom y cuentas sociales conectadas. Toca para abrir el original.</string>
-  <string name="TgxNewsEmpty">Todavía no hay publicaciones. Añade un canal, feed RSS/Atom o cuenta social en Fuentes de noticias.</string>
+  <string name="TgxNewsHint">Publicaciones de tus canales, grupos y temas de foro, feeds RSS/Atom y cuentas sociales conectadas. Toca para abrir el original.</string>
+  <string name="TgxNewsEmpty">Todavía no hay publicaciones. Añade un canal, grupo, tema de foro, feed RSS/Atom o cuenta social en Fuentes de noticias.</string>
   <string name="TgxNewsFailed">No se pudieron cargar las publicaciones. Toca para reintentar.</string>
   <string name="TgxNewsRefresh">Actualizar noticias</string>
   <string name="TgxNewsMore">Cargar más publicaciones</string>
   <string name="TgxNewsSources">Fuentes de noticias</string>
-  <string name="TgxNewsSourcesHint">Añade canales de Telegram, feeds RSS/Atom o cuentas de X, Facebook e Instagram por su usuario. Añadir una fuente social no exige iniciar sesión en esa red. Configura Conexiones de fuentes sociales para cargar sus publicaciones cuando sea necesario. Las fuentes se guardan por separado para cada cuenta de Telegram.</string>
+  <string name="TgxNewsSourcesHint">Añade canales de Telegram, grupos públicos o un tema de foro mediante un enlace t.me a un mensaje, feeds RSS/Atom o cuentas de X, Facebook e Instagram por su usuario. Añadir una fuente social no exige iniciar sesión en esa red. Configura Conexiones de fuentes sociales para cargar sus publicaciones cuando sea necesario. Las fuentes se guardan por separado para cada cuenta de Telegram.</string>
   <string name="TgxNewsAddChannel">Añadir canal de Telegram</string>
+  <string name="TgxNewsAddGroup">Añadir grupo de Telegram</string>
+  <string name="TgxNewsAddTopic">Añadir tema de foro</string>
+  <string name="TgxNewsGroupUsername">Usuario público del grupo o @usuario</string>
+  <string name="TgxNewsTopicLink">Enlace a un mensaje del tema (t.me/...)</string>
   <string name="TgxNewsAddRss">Añadir feed RSS / Atom</string>
   <string name="TgxNewsSourceEnabled">Activada</string>
   <string name="TgxNewsSourceDisabled">Desactivada</string>
@@ -30,7 +34,9 @@
   <string name="TgxNewsDisableSource">Desactivar fuente</string>
   <string name="TgxNewsEditSource">Cambiar fuente</string>
   <string name="TgxNewsRenameSource">Renombrar fuente</string>
-  <string name="TgxNewsInvalidSource">Introduce una URL HTTP(S) de un feed o un canal público de Telegram.</string>
+  <string name="TgxNewsInvalidSource">Introduce una URL HTTP(S) de un feed o el usuario de un canal o grupo público de Telegram.</string>
+  <string name="TgxNewsInvalidGroup">Introduce un usuario válido de grupo público, sin la URL del perfil.</string>
+  <string name="TgxNewsInvalidTopic">Introduce un enlace válido de t.me a un mensaje dentro de un tema del foro.</string>
   <string name="TgxNewsDuplicateSource">Esta fuente ya está añadida o se ha alcanzado el límite de 20 fuentes.</string>
   <string name="TgxNewsSourceErrors">No se pudieron actualizar: %1$s</string>
 </resources>

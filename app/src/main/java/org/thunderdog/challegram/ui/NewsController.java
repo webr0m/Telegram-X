@@ -10,6 +10,7 @@ import org.thunderdog.challegram.component.base.SettingView;
 import org.thunderdog.challegram.component.chat.MessagePreviewView;
 import org.thunderdog.challegram.component.chat.MessagesManager;
 import org.thunderdog.challegram.core.Lang;
+import org.thunderdog.challegram.data.ForumHistory;
 import org.thunderdog.challegram.data.NewsRssReader;
 import org.thunderdog.challegram.data.NewsSocialReader;
 import org.thunderdog.challegram.data.NewsOwnedSocialReader;
@@ -33,16 +34,24 @@ import java.util.concurrent.TimeUnit;
 import me.vkryl.annotation.MadeByLLM;
 import tgx.td.MessageId;
 
-/** Channel posts and user-provided RSS/Atom, with account-scoped source settings. */
+/** Telegram channel, group and forum topic posts plus user-provided RSS/Atom and social feeds. */
 @MadeByLLM(value = "gpt-6", id = "configurable-news-sources")
 public class NewsController extends RecyclerViewController<Void> implements View.OnClickListener, ViewPagerController.ScrollToTopDelegate {
   private static final ExecutorService feeds = Executors.newFixedThreadPool(3);
   private static final class Entry {
     final TdApi.Message message;
     final NewsRssReader.Article article;
-    Entry (TdApi.Message message, NewsRssReader.Article article) { this.message = message; this.article = article; }
+    final String sourceTitle;
+    final int topicId;
+    Entry (TdApi.Message message, NewsRssReader.Article article) { this(message, article, null, 0); }
+    Entry (TdApi.Message message, NewsRssReader.Article article, String sourceTitle, int topicId) {
+      this.message = message;
+      this.article = article;
+      this.sourceTitle = sourceTitle;
+      this.topicId = topicId;
+    }
     long date () { return message != null ? message.date : article.date; }
-    String key () { return message != null ? "tg:" + message.chatId + ":" + message.id : "rss:" + article.link; }
+    String key () { return message != null ? "tg:" + message.chatId + ":" + (topicId > 0 ? "topic" + topicId + ":" : "") + message.id : "rss:" + article.link; }
   }
   private final ArrayList<Entry> entries = new ArrayList<>();
   private final Set<String> known = new HashSet<>(), finishedChannels = new HashSet<>();
@@ -75,7 +84,8 @@ public class NewsController extends RecyclerViewController<Void> implements View
         preview.setId(R.id.btn_tgxNewsPost);
         preview.setTag(item);
         preview.setOnClickListener(NewsController.this);
-        preview.setMessage(entry.message, null, tdlib.chatTitle(entry.message.chatId) + " · " + Lang.getDate(entry.message.date, TimeUnit.SECONDS), 0);
+        String title = entry.sourceTitle != null ? entry.sourceTitle : tdlib.chatTitle(entry.message.chatId);
+        preview.setMessage(entry.message, null, title + " · " + Lang.getDate(entry.message.date, TimeUnit.SECONDS), 0);
       }
       @Override
       protected void setValuedSetting (ListItem item, SettingView view, boolean isUpdate) {
@@ -133,11 +143,11 @@ public class NewsController extends RecyclerViewController<Void> implements View
       fetchRss = true;
       requests.clear();
       for (NewsSources.Source source : NewsSources.get(account)) {
-        if (source.channel) {
+        if (NewsSources.isTelegram(source.type)) {
           if (source.enabled) {
-            channels.put(source.value, source);
+            channels.put(source.key(), source);
           } else {
-            excludedChannels.add(source.value);
+            excludedChannels.add(source.key());
           }
         }
       }
@@ -153,8 +163,9 @@ public class NewsController extends RecyclerViewController<Void> implements View
         tdlib.getAllChats(list, chat -> {
           if (chat.type instanceof TdApi.ChatTypeSupergroup && ((TdApi.ChatTypeSupergroup) chat.type).isChannel && TD.isMember(tdlib.chatStatus(chat.id))) {
             runOnUiThreadOptional(() -> {
-              if (current(requestGeneration) && !sourcesReady && !excludedChannels.contains(Long.toString(chat.id)) && !channels.containsKey(Long.toString(chat.id))) {
-                channels.put(Long.toString(chat.id), new NewsSources.Source(Long.toString(chat.id), chat.title, true, true));
+              NewsSources.Source discovered = new NewsSources.Source(Long.toString(chat.id), chat.title, true, true);
+              if (current(requestGeneration) && !sourcesReady && !excludedChannels.contains(discovered.key()) && !channels.containsKey(discovered.key())) {
+                channels.put(discovered.key(), discovered);
               }
             });
           }
@@ -177,7 +188,7 @@ public class NewsController extends RecyclerViewController<Void> implements View
     ArrayList<NewsSources.Source> channelList = new ArrayList<>(channels.values());
     for (int visited = 0; visited < channelList.size() && batch.size() < 20; visited++) {
       NewsSources.Source source = channelList.get(channelCursor++ % channelList.size());
-      if (!finishedChannels.contains(source.value)) { batch.add(source); }
+      if (!finishedChannels.contains(source.key())) { batch.add(source); }
     }
     if (fetchRss) {
       for (NewsSources.Source source : NewsSources.get(account)) {
@@ -189,25 +200,27 @@ public class NewsController extends RecyclerViewController<Void> implements View
       if (source.enabled && source.social() && !finishedSocial.contains(source.key()) && !failedSocial.contains(source.key())) { batch.add(source); }
     }
     for (NewsSources.Source source : batch) {
-      if (source.channel) {
+      if (NewsSources.isTelegram(source.type)) {
         long chatId;
         try { chatId = Long.parseLong(source.value); } catch (NumberFormatException ignored) { continue; }
-        long from = channelOffsets.containsKey(source.value) ? channelOffsets.get(source.value) : 0;
-        work.add(() -> tdlib.send(new TdApi.GetChatHistory(chatId, from > 0 ? from - 1 : 0, 0, 30, false), (result, error) -> runOnUiThreadOptional(() -> {
+        String sourceKey = source.key();
+        final TdApi.MessageTopic topic = source.topicId > 0 ? new TdApi.MessageTopicForum(source.topicId) : null;
+        long from = channelOffsets.containsKey(sourceKey) ? channelOffsets.get(sourceKey) : 0;
+        work.add(() -> tdlib.send(ForumHistory.request(chatId, topic, from > 0 ? from - 1 : 0, 0, 30, false), (result, error) -> runOnUiThreadOptional(() -> {
           if (!current(requestGeneration)) { return; }
           if (error != null) { errors.add(source.title); }
           else {
             long last = from;
             if (result.messages != null) {
               for (TdApi.Message message : result.messages) {
-                if (message != null) {
-                  if (message.isChannelPost) { add(new Entry(message, null)); }
-                  last = message.id;
+                if (message != null && ForumHistory.matches(message, chatId, topic, false) && (source.channel ? message.isChannelPost : !message.isChannelPost)) {
+                  add(new Entry(message, null, source.title, source.topicId));
                 }
+                if (message != null) { last = message.id; }
               }
             }
-            if (last == from || last == 0) { finishedChannels.add(source.value); }
-            else { channelOffsets.put(source.value, last); }
+            if (last == from || last == 0) { finishedChannels.add(sourceKey); }
+            else { channelOffsets.put(sourceKey, last); }
           }
           complete(requestGeneration);
         })));
@@ -256,7 +269,7 @@ public class NewsController extends RecyclerViewController<Void> implements View
 
   private boolean finishedAllChannels () {
     for (NewsSources.Source source : channels.values()) {
-      if (!finishedChannels.contains(source.value)) { return false; }
+      if (!finishedChannels.contains(source.key())) { return false; }
     }
     return true;
   }
@@ -307,8 +320,9 @@ public class NewsController extends RecyclerViewController<Void> implements View
       else {
         TdApi.Chat chat = tdlib.chat(entry.message.chatId);
         if (chat != null) {
+          TdApi.MessageTopic topic = entry.topicId > 0 ? new TdApi.MessageTopicForum(entry.topicId) : null;
           MessagesController controller = new MessagesController(context(), tdlib);
-          controller.setArguments(new MessagesController.Arguments(null, chat, null, null, new MessageId(entry.message.chatId, entry.message.id), MessagesManager.HIGHLIGHT_MODE_NORMAL, null));
+          controller.setArguments(new MessagesController.Arguments(null, chat, null, topic, new MessageId(entry.message.chatId, entry.message.id), MessagesManager.HIGHLIGHT_MODE_NORMAL, null));
           navigateTo(controller);
         }
       }

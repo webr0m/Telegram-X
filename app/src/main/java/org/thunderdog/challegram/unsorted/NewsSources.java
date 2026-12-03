@@ -12,25 +12,31 @@ import me.vkryl.annotation.MadeByLLM;
 @MadeByLLM(value = "gpt-6", id = "configurable-news-sources")
 public final class NewsSources {
   public static final int MAX_SOURCES = 20;
-  public static final String TELEGRAM = "telegram", RSS = "rss", X = "x", FACEBOOK = "facebook", INSTAGRAM = "instagram";
+  public static final String TELEGRAM = "telegram", TELEGRAM_GROUP = "telegram_group", TELEGRAM_TOPIC = "telegram_topic", RSS = "rss", X = "x", FACEBOOK = "facebook", INSTAGRAM = "instagram";
   public static final class Source {
     public final String value, title, type;
     public final boolean channel, enabled;
+    public final int topicId;
     public Source (String value, String title, boolean channel, boolean enabled) {
-      this(value, title, channel ? TELEGRAM : RSS, enabled);
+      this(value, title, channel ? TELEGRAM : RSS, enabled, 0);
     }
     public Source (String value, String title, String type, boolean enabled) {
+      this(value, title, type, enabled, 0);
+    }
+    public Source (String value, String title, String type, boolean enabled, int topicId) {
       this.value = value;
       this.title = title;
       this.type = type;
       this.channel = TELEGRAM.equals(type);
       this.enabled = enabled;
+      this.topicId = TELEGRAM_TOPIC.equals(type) && topicId > 0 ? topicId : 0;
     }
     public boolean social () { return isSocial(type); }
     public String key () {
       String canonical = social() ? value.toLowerCase(java.util.Locale.US) : value;
       if (FACEBOOK.equals(type)) { canonical = canonical.replace(".", ""); }
-      return (channel ? "channel" : type) + ":" + canonical;
+      if (TELEGRAM_TOPIC.equals(type)) { return "telegram_topic:" + canonical + ":" + topicId; }
+      return (channel || TELEGRAM_GROUP.equals(type) ? "channel" : type) + ":" + canonical;
     }
   }
 
@@ -48,13 +54,13 @@ public final class NewsSources {
         try {
         JSONObject object = array.getJSONObject(i);
         String type = object.optString("type", object.optBoolean("channel") ? TELEGRAM : RSS);
-        if (!TELEGRAM.equals(type) && !RSS.equals(type) && !isSocial(type)) { continue; }
+        if (!isTelegram(type) && !RSS.equals(type) && !isSocial(type)) { continue; }
         String value = object.getString("value");
         if (isSocial(type)) {
           value = username(type, value);
           if (value == null) { continue; }
         }
-        Source source = new Source(value, object.getString("title"), type, object.optBoolean("enabled", true));
+        Source source = new Source(value, object.getString("title"), type, object.optBoolean("enabled", true), object.optInt("topicId", 0));
         boolean duplicate = false;
         for (Source previous : sources) { if (previous.key().equals(source.key())) { duplicate = true; break; } }
         if (!duplicate) { sources.add(source); }
@@ -77,6 +83,7 @@ public final class NewsSources {
         object.put("channel", source.channel);
         object.put("type", source.type);
         object.put("enabled", source.enabled);
+        if (source.topicId > 0) { object.put("topicId", source.topicId); }
         array.put(object);
       }
     } catch (Exception e) {
@@ -106,9 +113,10 @@ public final class NewsSources {
   }
 
   public static boolean isSocial (String type) { return X.equals(type) || FACEBOOK.equals(type) || INSTAGRAM.equals(type); }
+  public static boolean isTelegram (String type) { return TELEGRAM.equals(type) || TELEGRAM_GROUP.equals(type) || TELEGRAM_TOPIC.equals(type); }
 
   public static String platform (String type) {
-    return X.equals(type) ? "X" : FACEBOOK.equals(type) ? "Facebook" : INSTAGRAM.equals(type) ? "Instagram" : TELEGRAM.equals(type) ? "Telegram" : "RSS";
+    return X.equals(type) ? "X" : FACEBOOK.equals(type) ? "Facebook" : INSTAGRAM.equals(type) ? "Instagram" : TELEGRAM_GROUP.equals(type) ? "Telegram group" : TELEGRAM_TOPIC.equals(type) ? "Telegram topic" : TELEGRAM.equals(type) ? "Telegram" : "RSS";
   }
 
   public static String username (String type, String input) {
