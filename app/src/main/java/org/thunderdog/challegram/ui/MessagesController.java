@@ -11454,6 +11454,8 @@ public class MessagesController extends ViewController<MessagesController.Argume
         getInputSuggestedPostInfo(replyInfo),
         obtainSilentMode()
       );
+      // Composer rule: whatever effect is armed in this chat rides on every send this path starts.
+      applyPendingMessageEffect(sendOptions);
 
       TdApi.InputMessageContent inputMessageContent = content.getValue();
       tdlib.sendMessage(chat.id, topicId, replyTo, sendOptions, inputMessageContent, null);
