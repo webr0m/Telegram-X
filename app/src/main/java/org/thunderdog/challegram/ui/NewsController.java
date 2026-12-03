@@ -43,6 +43,7 @@ public class NewsController extends RecyclerViewController<Void> implements View
   }
   private final ArrayList<Entry> entries = new ArrayList<>();
   private final Set<String> known = new HashSet<>(), finishedChannels = new HashSet<>();
+  private final Set<String> excludedChannels = new HashSet<>();
   private final Map<String, Long> channelOffsets = new HashMap<>();
   private final Map<String, NewsSources.Source> channels = new LinkedHashMap<>();
   private final ArrayList<String> errors = new ArrayList<>();
@@ -118,13 +119,19 @@ public class NewsController extends RecyclerViewController<Void> implements View
     fingerprint = NewsSources.fingerprint(account);
     if (refresh) {
       generation++;
-      entries.clear(); known.clear(); channelOffsets.clear(); finishedChannels.clear(); channels.clear();
+      entries.clear(); known.clear(); channelOffsets.clear(); finishedChannels.clear(); channels.clear(); excludedChannels.clear();
       channelCursor = 0;
       sourcesReady = !NewsSources.following(account);
       fetchRss = true;
       requests.clear();
       for (NewsSources.Source source : NewsSources.get(account)) {
-        if (source.enabled && source.channel) { channels.put(source.value, source); }
+        if (source.channel) {
+          if (source.enabled) {
+            channels.put(source.value, source);
+          } else {
+            excludedChannels.add(source.value);
+          }
+        }
       }
       refreshing = true;
     }
@@ -138,7 +145,7 @@ public class NewsController extends RecyclerViewController<Void> implements View
         tdlib.getAllChats(list, chat -> {
           if (chat.type instanceof TdApi.ChatTypeSupergroup && ((TdApi.ChatTypeSupergroup) chat.type).isChannel && TD.isMember(tdlib.chatStatus(chat.id))) {
             runOnUiThreadOptional(() -> {
-              if (current(requestGeneration) && !sourcesReady && !channels.containsKey(Long.toString(chat.id))) {
+              if (current(requestGeneration) && !sourcesReady && !excludedChannels.contains(Long.toString(chat.id)) && !channels.containsKey(Long.toString(chat.id))) {
                 channels.put(Long.toString(chat.id), new NewsSources.Source(Long.toString(chat.id), chat.title, true, true));
               }
             });

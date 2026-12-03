@@ -38,6 +38,15 @@ The following unmodified JSON assets come from [Telegram Android](https://github
 
 Layout references: [`MainTabsActivity`](https://github.com/DrKLO/Telegram/blob/f816ca5b092c3c0a6dd91532685c43e1c621f4be/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java), [`GlassTabView`](https://github.com/DrKLO/Telegram/blob/f816ca5b092c3c0a6dd91532685c43e1c621f4be/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java), and [`DialogsActivity`](https://github.com/DrKLO/Telegram/blob/f816ca5b092c3c0a6dd91532685c43e1c621f4be/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java).
 
+## Compatibility fixes in beta.419
+
+The PR #1122 fixes are backported while retaining the integration branch's ten
+destinations, default enabled state and forum-aware `replaceCurrent` path.
+Tabs expose button roles and selection. API 17+ uses native layout direction;
+API 16 retains manual mirroring, and API 16–17 uses software rounded clipping.
+Drawing reuses geometry, highlight shaders and snapshot canvases. Explicitly
+disabled channels stay excluded when followed-channel sources are enabled.
+
 ## Local verification
 
 Validation artifacts and reproducible scripts are kept outside the upstream PR in `D:/Descargas/tgx update/bottom-navigation/`. The handoff records the final results and local commit. This feature is separate from the folder-icon-colors PR #1117.

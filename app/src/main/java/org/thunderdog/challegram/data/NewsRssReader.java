@@ -136,7 +136,7 @@ public final class NewsRssReader {
   }
 
   private static String plain (String text) {
-    return android.text.Html.fromHtml(text).toString().trim();
+    return androidx.core.text.HtmlCompat.fromHtml(text, 0).toString().trim();
   }
 
   private static String resolve (String base, String link) {
