@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-03",
+  "base": "7a93ec6ea16da14a215ba6399bf3109730a946c2",
+  "head": "bc3fbdc1c295eca74aa6b696eb6f63fcfe2aaabd",
+  "runtime_checks": 85,
+  "model_assertions": 11901,
+  "java_flavors": [
+    "lollipop",
+    "marshmallow",
+    "nop",
+    "qrs",
+    "latest"
+  ],
+  "unit_task": "NO-SOURCE",
+  "android": "16 x86_64",
+  "coverage_limit": "Cached calls JNI; no full native/calls or older Android runtime validation.",
+  "apk_sha256": {
+    "baseline.apk": "63a392be53c760c9d1d0bc4b93dc874fe2bc2c819263acbcfbb78426c0c22322",
+    "feature.apk": "518d83d907c0fecd96b8f105d2803313ca683226d64e9202902747e4329151c3"
+  },
+  "evidence_sha256": {
+    "before.png": "7aa46e9ae5af20b138e41da5d73146a92221be92db807b09b894d7b1afeb7369",
+    "after.png": "a61067f10ba33bd5ad3372afb049124847d68b72f906d33b8b7b9239ddef5e87",
+    "navigation-settings.png": "5ddf97b6d6db7d41c04011eebe16fb54af0f31d7e4d90ce562128bdf98f61af1",
+    "news-sources.png": "3cbb784556d38bbac5e9792083b2b9202c22230d93c0e969a2a4d61b9ef4d769",
+    "menu.mp4": "730849e2e0e79cae235c2a70558f6262e741a51dbd446ba71e22f90795cc6ee1"
+  },
+  "source_sha256": {
+    "docs/BOTTOM_NAVIGATION.md": "2ee4a38361bb35a8b3c00df5487ce0b149b270cfa895266a66bbe73f014c65f8",
+    "app/src/main/res/raw/tgx_nav_chats.json": "cb4ba3c6fe373f8d024e8c878185c5b86658aba6ff120bd7c44108f98205c714",
+    "app/src/main/res/raw/tgx_nav_contacts.json": "64ed05c0837619519f9fff43df0791fae84d4e1d930b42111f395bd1ef4ad140",
+    "app/src/main/res/raw/tgx_nav_news.json": "61009ad1da19ba9a7ec638b3514f9eae406bb68be0218d3a202420e301c15d23",
+    "app/src/main/res/raw/tgx_nav_settings.json": "c232c88b5b9a8cb9be9d71d5555ddbc0cf7b2aa83968db4f233225779595e692",
+    "app/src/main/res/values/bottom_navigation_ids.xml": "50b7d7c848a108865d3827c228c190a70c86ac279bb1f2b72b09778c91b7b55d",
+    "app/src/main/res/values/bottom_navigation_strings.xml": "663bbe90d278bad5286819164a48d849d6926c5fdb5a28c04fbca062089250fe",
+    "app/src/main/res/values-es/bottom_navigation_strings.xml": "dcae7d3efea6b7aafc47454a4f054934aaa8fd5dda2c1add11543f196d920fb2",
+    "app/src/main/java/org/thunderdog/challegram/data/NewsRssReader.java": "57f55c78a522ff43ebe579c5a2fe4528c053f4e2e2e2bbbb282e5f00e1830a9b",
+    "app/src/main/java/org/thunderdog/challegram/navigation/HomeNavigationBar.java": "5634093ce6d3fa41d900c60bc2161c0f8a12467788323fda96eff60eee0f8241",
+    "app/src/main/java/org/thunderdog/challegram/navigation/NavigationController.java": "3cb68319eb199c8c374346e15025f69a7bda044f8fa16de9b950726c25726bb4",
+    "app/src/main/java/org/thunderdog/challegram/navigation/OfficialNavigationIcons.java": "fefa6ab756baa765007bd24a37365d21cbe9a90ae755373fa845ada463a4d769",
+    "app/src/main/java/org/thunderdog/challegram/ui/NewsController.java": "cdb3074cf933187d3498fbbed8a4d7ccd97a49438dcbecc3eefa8b368850dcb5",
+    "app/src/main/java/org/thunderdog/challegram/ui/SettingsBottomNavigationController.java": "58e5be2d93cc8b88112356476cbc597f79644eb45ad973bd556690a9a05a678f",
+    "app/src/main/java/org/thunderdog/challegram/ui/SettingsNewsSourcesController.java": "28cf1169a5a9ae2f4a495c68d2f8ff44ba5f296eca715721f6931628a387e456",
+    "app/src/main/java/org/thunderdog/challegram/ui/SettingsThemeController.java": "e27f0c326b886c9f77cdc5f5ccb8ce7304bdf8f66e3f51e883574946ff6789e1",
+    "app/src/main/java/org/thunderdog/challegram/unsorted/BottomNavigationConfig.java": "0ee48abdae56e3ff6065795c9655a96be21b9838248a944eddc50fe50051ba55",
+    "app/src/main/java/org/thunderdog/challegram/unsorted/BottomNavigationPreferences.java": "5ce83664e1fe51a96a35198b5c9f82b8b28550ec137f12e14c2ce8b2dba2d842",
+    "app/src/main/java/org/thunderdog/challegram/unsorted/NewsSources.java": "e4b204eb6ad4edd160dbfe705989cb7241a3438d11a1fe9c3b691b6529adf48b"
+  }
+}
