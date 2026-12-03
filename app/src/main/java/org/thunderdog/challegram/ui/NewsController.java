@@ -11,10 +11,13 @@ import org.thunderdog.challegram.component.chat.MessagePreviewView;
 import org.thunderdog.challegram.component.chat.MessagesManager;
 import org.thunderdog.challegram.core.Lang;
 import org.thunderdog.challegram.data.NewsRssReader;
+import org.thunderdog.challegram.data.NewsSocialReader;
+import org.thunderdog.challegram.data.NewsOwnedSocialReader;
 import org.thunderdog.challegram.data.TD;
 import org.thunderdog.challegram.navigation.ViewPagerController;
 import org.thunderdog.challegram.telegram.Tdlib;
 import org.thunderdog.challegram.unsorted.NewsSources;
+import org.thunderdog.challegram.unsorted.NewsSocialCredentials;
 import org.thunderdog.challegram.v.CustomRecyclerView;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -46,6 +49,9 @@ public class NewsController extends RecyclerViewController<Void> implements View
   private final Set<String> excludedChannels = new HashSet<>();
   private final Map<String, Long> channelOffsets = new HashMap<>();
   private final Map<String, NewsSources.Source> channels = new LinkedHashMap<>();
+  private final Map<String, NewsSocialReader.Page> socialPages = new HashMap<>();
+  private final Map<String, String> socialErrors = new LinkedHashMap<>();
+  private final Set<String> finishedSocial = new HashSet<>(), failedSocial = new HashSet<>();
   private final ArrayList<String> errors = new ArrayList<>();
   private final ArrayList<Future<?>> requests = new ArrayList<>();
   private SettingsAdapter adapter;
@@ -115,11 +121,13 @@ public class NewsController extends RecyclerViewController<Void> implements View
   }
 
   private void load (boolean refresh) {
-    if (loading || isDestroyed() || account == 0 || (!refresh && sourcesReady && !fetchRss && finishedAllChannels())) { return; }
+    if (refresh) { cancelRequests(); }
+    if (loading || isDestroyed() || account == 0 || (!refresh && sourcesReady && !fetchRss && finishedAllSources())) { return; }
     fingerprint = NewsSources.fingerprint(account);
     if (refresh) {
       generation++;
       entries.clear(); known.clear(); channelOffsets.clear(); finishedChannels.clear(); channels.clear(); excludedChannels.clear();
+      socialPages.clear(); socialErrors.clear(); finishedSocial.clear(); failedSocial.clear();
       channelCursor = 0;
       sourcesReady = !NewsSources.following(account);
       fetchRss = true;
@@ -173,9 +181,12 @@ public class NewsController extends RecyclerViewController<Void> implements View
     }
     if (fetchRss) {
       for (NewsSources.Source source : NewsSources.get(account)) {
-        if (source.enabled && !source.channel) { batch.add(source); }
+        if (source.enabled && NewsSources.RSS.equals(source.type)) { batch.add(source); }
       }
       fetchRss = false;
+    }
+    for (NewsSources.Source source : NewsSources.get(account)) {
+      if (source.enabled && source.social() && !finishedSocial.contains(source.key()) && !failedSocial.contains(source.key())) { batch.add(source); }
     }
     for (NewsSources.Source source : batch) {
       if (source.channel) {
@@ -199,6 +210,31 @@ public class NewsController extends RecyclerViewController<Void> implements View
             else { channelOffsets.put(source.value, last); }
           }
           complete(requestGeneration);
+        })));
+      } else if (source.social()) {
+        final NewsSocialReader.Page previous = socialPages.get(source.key());
+        final String token = NewsSocialCredentials.get(account, source.type);
+        final String serviceUrl = NewsSocialCredentials.get(account, "service_url"), serviceToken = NewsSocialCredentials.get(account, "service_token");
+        final String instagramId = NewsSources.INSTAGRAM.equals(source.type) ? NewsSocialCredentials.get(account, "instagram_id") : "";
+        work.add(() -> requests.add(feeds.submit(() -> {
+          NewsSocialReader.Page page = null;
+          NewsSocialReader.Failure failure = null;
+          try { page = !serviceUrl.isEmpty() || token.isEmpty() ? NewsOwnedSocialReader.fetch(source, serviceUrl, serviceToken, previous) : new NewsSocialReader().fetch(source, token, instagramId, previous); }
+          catch (NewsSocialReader.FeedException e) { failure = e.reason; }
+          final NewsSocialReader.Page result = page;
+          final NewsSocialReader.Failure error = failure;
+          runOnUiThreadOptional(() -> {
+            if (!current(requestGeneration)) { return; }
+            if (result == null) {
+              failedSocial.add(source.key());
+              socialErrors.put(source.key(), source.title + " · " + socialFailure(error));
+            } else {
+              for (NewsRssReader.Article article : result.articles) { add(new Entry(null, article)); }
+              socialPages.put(source.key(), result);
+              if (result.cursor.isEmpty() || previous != null && previous.cursor.equals(result.cursor)) { finishedSocial.add(source.key()); }
+            }
+            complete(requestGeneration);
+          });
         })));
       } else {
         work.add(() -> requests.add(feeds.submit(() -> {
@@ -225,6 +261,19 @@ public class NewsController extends RecyclerViewController<Void> implements View
     return true;
   }
 
+  private boolean finishedAllSources () {
+    if (!finishedAllChannels()) { return false; }
+    for (NewsSources.Source source : NewsSources.get(account)) {
+      if (source.enabled && source.social() && !finishedSocial.contains(source.key()) && !failedSocial.contains(source.key())) { return false; }
+    }
+    return true;
+  }
+
+  private String socialFailure (NewsSocialReader.Failure failure) {
+    int text = failure == NewsSocialReader.Failure.SESSION ? R.string.TgxNewsSessionRequired : failure == NewsSocialReader.Failure.CURSOR ? R.string.TgxNewsCursorExpired : failure == NewsSocialReader.Failure.CONNECTION ? R.string.TgxNewsConnectRequired : failure == NewsSocialReader.Failure.AUTHORIZATION ? R.string.TgxNewsAccessExpired : failure == NewsSocialReader.Failure.ACCESS ? R.string.TgxNewsAccessDenied : failure == NewsSocialReader.Failure.NOT_FOUND ? R.string.TgxNewsAccountNotFound : failure == NewsSocialReader.Failure.RATE_LIMIT ? R.string.TgxNewsRateLimited : failure == NewsSocialReader.Failure.NETWORK ? R.string.TgxNewsNetworkError : R.string.TgxNewsInvalidResponse;
+    return Lang.getString(text);
+  }
+
   private void render () {
     ArrayList<ListItem> rows = new ArrayList<>();
     rows.add(new ListItem(ListItem.TYPE_DESCRIPTION, 0, 0, R.string.TgxNewsHint));
@@ -234,11 +283,14 @@ public class NewsController extends RecyclerViewController<Void> implements View
       rows.add(entry.message != null ? new ListItem(ListItem.TYPE_MESSAGE_PREVIEW, R.id.btn_tgxNewsPost).setData(entry) : new ListItem(ListItem.TYPE_VALUED_SETTING, R.id.btn_tgxNewsArticle, R.drawable.baseline_public_24, entry.article.title).setData(entry));
     }
     if (loading) { rows.add(new ListItem(ListItem.TYPE_DESCRIPTION, 0, 0, R.string.LoadingInformation)); }
-    else if (!errors.isEmpty()) {
-      rows.add(new ListItem(ListItem.TYPE_DESCRIPTION, 0, 0, Lang.getString(R.string.TgxNewsSourceErrors, android.text.TextUtils.join(", ", errors))));
+    else if (!errors.isEmpty() || !socialErrors.isEmpty()) {
+      ArrayList<String> failures = new ArrayList<>(errors);
+      failures.addAll(socialErrors.values());
+      rows.add(new ListItem(ListItem.TYPE_DESCRIPTION, 0, 0, Lang.getString(R.string.TgxNewsSourceErrors, android.text.TextUtils.join(", ", failures))));
       rows.add(new ListItem(ListItem.TYPE_SETTING, R.id.btn_tgxNewsRetry, 0, R.string.RetryChatList));
+      if (!failedSocial.isEmpty()) { rows.add(new ListItem(ListItem.TYPE_SETTING, R.id.btn_tgxNewsSocialAccess, R.drawable.baseline_settings_24, R.string.TgxNewsSocialAccess)); }
     } else if (entries.isEmpty()) { rows.add(new ListItem(ListItem.TYPE_DESCRIPTION, 0, 0, R.string.TgxNewsEmpty)); }
-    else if (!finishedAllChannels()) { rows.add(new ListItem(ListItem.TYPE_SETTING, R.id.btn_tgxNewsMore, 0, R.string.TgxNewsMore)); }
+    if (!loading && !finishedAllSources()) { rows.add(new ListItem(ListItem.TYPE_SETTING, R.id.btn_tgxNewsMore, 0, R.string.TgxNewsMore)); }
     adapter.setItems(rows, false);
   }
 
@@ -246,6 +298,7 @@ public class NewsController extends RecyclerViewController<Void> implements View
   public void onClick (View view) {
     int id = view.getId();
     if (id == R.id.btn_tgxNewsSources) { navigateTo(new SettingsNewsSourcesController(context(), tdlib)); }
+    else if (id == R.id.btn_tgxNewsSocialAccess) { navigateTo(new SettingsNewsSocialAccessController(context(), tdlib)); }
     else if (id == R.id.btn_tgxNewsRefresh || id == R.id.btn_tgxNewsRetry) { load(true); }
     else if (id == R.id.btn_tgxNewsMore) { load(false); }
     else if (view.getTag() instanceof ListItem && ((ListItem) view.getTag()).getData() instanceof Entry) {

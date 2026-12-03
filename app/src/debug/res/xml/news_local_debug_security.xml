@@ -1,0 +1,9 @@
+<network-security-config>
+  <!-- Other hosts retain the platform's default policy for this target SDK. -->
+  <!-- Only local development endpoints. Public/LAN servers must use HTTPS. -->
+  <domain-config cleartextTrafficPermitted="true">
+    <domain>localhost</domain>
+    <domain>127.0.0.1</domain>
+    <domain>10.0.2.2</domain>
+  </domain-config>
+</network-security-config>

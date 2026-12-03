@@ -39,7 +39,7 @@ public class SettingsNewsSourcesController extends RecyclerViewController<Void> 
           view.getToggler().setRadioEnabled(NewsSources.following(account), isUpdate);
         } else if (item.getData() instanceof NewsSources.Source) {
           NewsSources.Source source = (NewsSources.Source) item.getData();
-          view.setData(Lang.getString(source.enabled ? R.string.TgxNewsSourceEnabled : R.string.TgxNewsSourceDisabled) + " · " + (source.channel ? "Telegram" : source.value));
+          view.setData(Lang.getString(source.enabled ? R.string.TgxNewsSourceEnabled : R.string.TgxNewsSourceDisabled) + " · " + (source.social() ? NewsSources.platform(source.type) + " · @" + source.value : source.channel ? "Telegram" : source.value));
         }
       }
     };
@@ -59,7 +59,9 @@ public class SettingsNewsSourcesController extends RecyclerViewController<Void> 
     if (NewsSources.get(account).size() < NewsSources.MAX_SOURCES) {
       rows.add(new ListItem(ListItem.TYPE_SETTING, R.id.btn_tgxNewsAddChannel, R.drawable.baseline_add_24, R.string.TgxNewsAddChannel));
       rows.add(new ListItem(ListItem.TYPE_SETTING, R.id.btn_tgxNewsAddRss, R.drawable.baseline_add_24, R.string.TgxNewsAddRss));
+      rows.add(new ListItem(ListItem.TYPE_SETTING, R.id.btn_tgxNewsAddSocial, R.drawable.baseline_add_24, R.string.TgxNewsAddSocial));
     }
+    rows.add(new ListItem(ListItem.TYPE_SETTING, R.id.btn_tgxNewsSocialAccess, R.drawable.baseline_settings_24, R.string.TgxNewsSocialAccess));
     adapter.setItems(rows, false);
   }
 
@@ -69,22 +71,29 @@ public class SettingsNewsSourcesController extends RecyclerViewController<Void> 
     if (id == R.id.btn_tgxNewsFollowing) {
       NewsSources.setFollowing(account, !NewsSources.following(account));
       render();
+    } else if (id == R.id.btn_tgxNewsSocialAccess) {
+      navigateTo(new SettingsNewsSocialAccessController(context(), tdlib));
+    } else if (id == R.id.btn_tgxNewsAddSocial) {
+      showOptions(Lang.getString(R.string.TgxNewsAddSocial), new int[]{1, 2, 3}, new String[]{"X", "Facebook", "Instagram"}, null, null, (v, action) -> {
+        addSocial(action == 1 ? NewsSources.X : action == 2 ? NewsSources.FACEBOOK : NewsSources.INSTAGRAM, null);
+        return true;
+      });
     } else if (id == R.id.btn_tgxNewsAddChannel || id == R.id.btn_tgxNewsAddRss) {
       add(id == R.id.btn_tgxNewsAddChannel, null);
     } else if (id == R.id.btn_tgxNewsSource && view.getTag() instanceof ListItem) {
       NewsSources.Source source = (NewsSources.Source) ((ListItem) view.getTag()).getData();
       showOptions(source.title, new int[]{1, 2, 3, 4}, new String[]{Lang.getString(source.enabled ? R.string.TgxNewsDisableSource : R.string.TgxNewsEnableSource), Lang.getString(R.string.TgxNewsRenameSource), Lang.getString(R.string.TgxNewsEditSource), Lang.getString(R.string.Delete)}, null, null, (v, action) -> {
         if (action == 1) {
-          change(source, new NewsSources.Source(source.value, source.title, source.channel, !source.enabled));
+          change(source, new NewsSources.Source(source.value, source.title, source.type, !source.enabled));
         } else if (action == 2) {
           openInputAlert(Lang.getString(R.string.TgxNewsRenameSource), Lang.getString(R.string.TgxNewsRenameSource), R.string.Done, R.string.Cancel, source.title, (input, value) -> {
             String title = value.trim();
             if (title.isEmpty() || title.length() > 100) { return false; }
-            change(source, new NewsSources.Source(source.value, title, source.channel, source.enabled));
+            change(source, new NewsSources.Source(source.value, title, source.type, source.enabled));
             return true;
           }, true);
         } else if (action == 3) {
-          add(source.channel, source);
+          if (source.social()) { addSocial(source.type, source); } else { add(source.channel, source); }
         } else if (action == 4) {
           change(source, null);
         }
@@ -108,6 +117,7 @@ public class SettingsNewsSourcesController extends RecyclerViewController<Void> 
   }
 
   private void save (NewsSources.Source previous, NewsSources.Source source) {
+    if (isDestroyed() || account != tdlib.myUserId()) { return; }
     if (previous == null) {
       if (!NewsSources.add(account, source)) { UI.showToast(R.string.TgxNewsDuplicateSource, Toast.LENGTH_SHORT); }
     } else {
@@ -120,6 +130,18 @@ public class SettingsNewsSourcesController extends RecyclerViewController<Void> 
       change(previous, source);
     }
     render();
+  }
+
+  private void addSocial (String type, NewsSources.Source previous) {
+    String platform = NewsSources.platform(type);
+    var input = openInputAlert(platform, Lang.getString(R.string.TgxNewsSocialUsername), R.string.Done, R.string.Cancel, previous == null ? "" : previous.value, (view, text) -> {
+      if (isDestroyed() || account != tdlib.myUserId()) { return false; }
+      String user = NewsSources.username(type, text);
+      if (user == null) { UI.showToast(R.string.TgxNewsInvalidUsername, Toast.LENGTH_SHORT); return false; }
+      save(previous, new NewsSources.Source(user, previous == null ? platform + " · @" + user : previous.title, type, previous == null || previous.enabled));
+      return true;
+    }, true);
+    if (input != null) { input.getEditText().setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS); }
   }
 
   private void add (boolean channel, NewsSources.Source previous) {

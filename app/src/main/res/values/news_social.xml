@@ -1,0 +1,38 @@
+<resources>
+  <item name="controller_tgxNewsSocialAccess" type="id" />
+  <item name="btn_tgxNewsAddSocial" type="id" />
+  <item name="btn_tgxNewsSocialAccess" type="id" />
+  <item name="btn_tgxNewsAccessField" type="id" />
+  <item name="btn_tgxNewsAccessClear" type="id" />
+  <item name="btn_tgxNewsAccessHelp" type="id" />
+  <string name="TgxNewsAddSocial">Add X / Facebook / Instagram</string>
+  <string name="TgxNewsSocialUsername">Username or @username</string>
+  <string name="TgxNewsInvalidUsername">Enter only a valid username for this network, without a profile URL.</string>
+  <string name="TgxNewsSocialAccess">Social feed connections</string>
+  <string name="TgxNewsAccessHint">Connect your own social feed service once, then add X, Facebook and Instagram feeds using only their username. The service reads posts in a browser and keeps any required sign-in sessions on your server. Credentials are encrypted on this device. Public accounts may also require sign-in; unavailable accounts are reported as errors.</string>
+  <string name="TgxNewsDirectAccessHint">Optional direct API access, used only when no service address is configured: X needs timeline read access; Facebook supports Pages with the required permissions; Instagram requires Business Discovery access to professional accounts and your authorized account ID.</string>
+  <string name="TgxNewsServiceUrl">Your service address</string>
+  <string name="TgxNewsServiceKey">Your service access key</string>
+  <string name="TgxNewsServiceUrlHint">https://your-server.example — Leave empty to remove. Local HTTP is available for emulator testing in debug builds.</string>
+  <string name="TgxNewsServiceKeyHint">Access key from your service. Leave empty to remove.</string>
+  <string name="TgxNewsOwnService">Own social feed service</string>
+  <string name="TgxNewsServiceSetup">Start tools/social-feeds on your computer or server. Run social_feeds.py init, then social_feeds.py login x (or facebook / instagram) to sign in directly in its browser. Close the login browser before starting social_feeds.py serve. Enter the service address and access key here. The service needs to remain running. Use HTTPS outside your local network.</string>
+  <string name="TgxNewsSessionRequired">Sign in to this network using the browser on your feed server, then refresh.</string>
+  <string name="TgxNewsCursorExpired">This page has expired. Refresh News to fetch the latest posts.</string>
+  <string name="TgxNewsAccessSession">On Android versions older than 6.0, credentials are kept only until the app process exits.</string>
+  <string name="TgxNewsAccessMissing">Not configured</string>
+  <string name="TgxNewsAccessConfigured">Configured</string>
+  <string name="TgxNewsInstagramId">Your Instagram professional account ID</string>
+  <string name="TgxNewsInstagramIdHint">Numeric ID of the professional account authorized by your token</string>
+  <string name="TgxNewsAccessTokenHint">Read access token. Leave empty to remove the saved token.</string>
+  <string name="TgxNewsAccessSaveFailed">Could not save access. Check the value and device secure storage.</string>
+  <string name="TgxNewsAccessHelp">How to obtain access</string>
+  <string name="TgxNewsAccessClear">Remove all social feed credentials for this Telegram account</string>
+  <string name="TgxNewsConnectRequired">Configure this network in Social feed connections.</string>
+  <string name="TgxNewsAccessExpired">Access expired or invalid. Replace the token in Social feed connections.</string>
+  <string name="TgxNewsAccessDenied">The API does not permit reading this account. Check permissions and whether this account type is supported.</string>
+  <string name="TgxNewsAccountNotFound">Account not found.</string>
+  <string name="TgxNewsRateLimited">The network has limited requests. Try refreshing later.</string>
+  <string name="TgxNewsNetworkError">The network could not be reached. Try again later.</string>
+  <string name="TgxNewsInvalidResponse">The network returned an unexpected response. Try again later.</string>
+</resources>

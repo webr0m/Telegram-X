@@ -1,4 +1,16 @@
-# Próxima actualización solicitada: fuentes sociales por usuario
+# Noticias: fuentes sociales por usuario — fase 173
+
+La interfaz, la migración de fuentes, los lectores y un **servicio propio por código** están implementados localmente. El dueño eligió esta solución en lugar de RSS.app o suscripciones de API. **La lectura real sigue pendiente de completar las sesiones y comprobar las tres redes**; no está incluida en la beta.419 publicada.
+
+Código e instalación del servidor: [tools/social-feeds/README.md](../tools/social-feeds/README.md). TGX configura una vez su dirección y clave en Conexiones de fuentes sociales; después añade X, Facebook o Instagram sólo por el usuario. Se necesita un PC/servidor encendido y HTTPS accesible al teléfono. HTTP sólo está permitido para los tres hosts de desarrollo local, en debug. Las sesiones de cada red permanecen en perfiles aislados del servidor; las claves de TGX se cifran con Android Keystore desde API 23 y antes de esa versión sólo se conservan durante el proceso.
+
+El servicio lee tarjetas y metadatos en Chromium, exige enlaces originales y fechas reales, limita la extracción y no convierte perfiles ni páginas de acceso en publicaciones. Conserva snapshots cinco minutos y pagina de 25 en 25 con cursores firmados. No es un archivo histórico completo: el extractor está acotado a tarjetas visibles y hasta ocho detalles por actualización. El acceso directo a las API de X/Meta queda como alternativa avanzada, usada sólo si no se configura el servicio propio y existe un token de esa red.
+
+Verificación local en `D:/Descargas/tgx update/news-social-phase173/`: **210 comprobaciones Android** sobre el APK cuyo SHA-256 instalado se cotejó; **119 aserciones JVM** de fuentes, cliente y transporte; **9 tests del servidor**, incluida extracción de fixtures en Chromium y autenticación HTTP. La integración Android-servidor utilizó respuestas controladas, no publicaciones obtenidas en vivo. Compilaron cinco variantes Java y un APK x64 de desarrollo .420, sin publicarlo ni instalarlo en el teléfono. Los resultados y límites completos están en el handoff §173.
+
+Prueba anónima real sobre `nasa`: Facebook e Instagram devolvieron `session_required`; X, `unsupported_response`; no se obtuvieron publicaciones. Pendientes: inicio de sesión manual en los perfiles aislados, nueva prueba en vivo y los ajustes que revele, y configurar HTTPS/acceso desde el teléfono si se solicita entrega. No declarar resuelto el acceso real hasta comprobar publicaciones de las tres redes.
+
+## Especificación inicial de la fase 172 (histórica)
 
 Solicitud del dueño, 2026-12-03, durante la entrega de beta.419: añadir cuentas de X, Facebook e Instagram a Noticias escribiendo únicamente el nombre de usuario. Se solicita para una próxima actualización; no está implementado ni incluido en beta.419.
 

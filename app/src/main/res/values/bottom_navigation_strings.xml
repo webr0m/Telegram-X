@@ -15,13 +15,13 @@
   <string name="TgxBottomNavigationCustomize">Customize navigation</string>
   <string name="TgxNews">News</string>
   <string name="TgxNewsFollowing">Posts from your channels</string>
-  <string name="TgxNewsHint">Posts from your channels and personal RSS/Atom sources. Tap to open the original. Telegram’s recommended feed is not available through this version of TDLib.</string>
-  <string name="TgxNewsEmpty">No posts yet. Add a channel or an RSS/Atom feed in News sources.</string>
+  <string name="TgxNewsHint">Posts from your channels, RSS/Atom feeds and connected social accounts. Tap to open the original.</string>
+  <string name="TgxNewsEmpty">No posts yet. Add a channel, RSS/Atom feed or social account in News sources.</string>
   <string name="TgxNewsFailed">Could not load channel posts. Tap to retry.</string>
   <string name="TgxNewsRefresh">Refresh news</string>
   <string name="TgxNewsMore">Load more posts</string>
   <string name="TgxNewsSources">News sources</string>
-  <string name="TgxNewsSourcesHint">Choose your own Telegram channels and RSS/Atom URLs. You can also include all channels you follow. Sources are saved for this account. External feeds are fetched directly from their websites when refreshing News.</string>
+  <string name="TgxNewsSourcesHint">Choose Telegram channels, RSS/Atom feeds or X, Facebook and Instagram accounts by username. Social accounts need read access configured in Social feed connections. Sources and connections are separate for each Telegram account. External sources are contacted when refreshing News.</string>
   <string name="TgxNewsAddChannel">Add Telegram channel</string>
   <string name="TgxNewsAddRss">Add RSS / Atom feed</string>
   <string name="TgxNewsSourceEnabled">Enabled</string>

@@ -15,13 +15,13 @@
   <string name="TgxBottomNavigationCustomize">Personalizar navegación</string>
   <string name="TgxNews">Noticias</string>
   <string name="TgxNewsFollowing">Publicaciones de tus canales</string>
-  <string name="TgxNewsHint">Publicaciones de tus canales y fuentes RSS/Atom propias. Toca para abrir el original. El feed recomendado de Telegram no está disponible mediante esta versión de TDLib.</string>
-  <string name="TgxNewsEmpty">Todavía no hay publicaciones. Añade un canal o un feed RSS/Atom en Fuentes de noticias.</string>
+  <string name="TgxNewsHint">Publicaciones de tus canales, feeds RSS/Atom y cuentas sociales conectadas. Toca para abrir el original.</string>
+  <string name="TgxNewsEmpty">Todavía no hay publicaciones. Añade un canal, feed RSS/Atom o cuenta social en Fuentes de noticias.</string>
   <string name="TgxNewsFailed">No se pudieron cargar las publicaciones. Toca para reintentar.</string>
   <string name="TgxNewsRefresh">Actualizar noticias</string>
   <string name="TgxNewsMore">Cargar más publicaciones</string>
   <string name="TgxNewsSources">Fuentes de noticias</string>
-  <string name="TgxNewsSourcesHint">Elige tus propios canales de Telegram y URL de feeds RSS/Atom. También puedes incluir todos los canales que sigues. Las fuentes se guardan para esta cuenta. Los feeds externos se consultan directamente en sus sitios al actualizar Noticias.</string>
+  <string name="TgxNewsSourcesHint">Elige canales de Telegram, feeds RSS/Atom o cuentas de X, Facebook e Instagram por su usuario. Las cuentas sociales necesitan acceso de lectura configurado en Conexiones de fuentes sociales. Las fuentes y conexiones se guardan por separado para cada cuenta de Telegram. Las fuentes externas se consultan al actualizar Noticias.</string>
   <string name="TgxNewsAddChannel">Añadir canal de Telegram</string>
   <string name="TgxNewsAddRss">Añadir feed RSS / Atom</string>
   <string name="TgxNewsSourceEnabled">Activada</string>

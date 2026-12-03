@@ -12,31 +12,53 @@ import me.vkryl.annotation.MadeByLLM;
 @MadeByLLM(value = "gpt-6", id = "configurable-news-sources")
 public final class NewsSources {
   public static final int MAX_SOURCES = 20;
+  public static final String TELEGRAM = "telegram", RSS = "rss", X = "x", FACEBOOK = "facebook", INSTAGRAM = "instagram";
   public static final class Source {
-    public final String value, title;
+    public final String value, title, type;
     public final boolean channel, enabled;
     public Source (String value, String title, boolean channel, boolean enabled) {
+      this(value, title, channel ? TELEGRAM : RSS, enabled);
+    }
+    public Source (String value, String title, String type, boolean enabled) {
       this.value = value;
       this.title = title;
-      this.channel = channel;
+      this.type = type;
+      this.channel = TELEGRAM.equals(type);
       this.enabled = enabled;
     }
-    public String key () { return (channel ? "channel:" : "rss:") + value; }
+    public boolean social () { return isSocial(type); }
+    public String key () {
+      String canonical = social() ? value.toLowerCase(java.util.Locale.US) : value;
+      if (FACEBOOK.equals(type)) { canonical = canonical.replace(".", ""); }
+      return (channel ? "channel" : type) + ":" + canonical;
+    }
   }
 
   private NewsSources () { }
   private static String key (long account) { return "news_sources_" + account; }
   public static boolean following (long account) { return Settings.instance().getBoolean(key(account) + "_following", true); }
   public static void setFollowing (long account, boolean enabled) { Settings.instance().putBoolean(key(account) + "_following", enabled); }
-  public static String fingerprint (long account) { return following(account) + Settings.instance().getString(key(account), "[]"); }
+  public static String fingerprint (long account) { return following(account) + Settings.instance().getString(key(account), "[]") + ":" + NewsSocialCredentials.revision(account); }
 
   public static List<Source> get (long account) {
     List<Source> sources = new ArrayList<>();
     try {
       JSONArray array = new JSONArray(Settings.instance().getString(key(account), "[]"));
       for (int i = 0; i < Math.min(array.length(), MAX_SOURCES); i++) {
+        try {
         JSONObject object = array.getJSONObject(i);
-        sources.add(new Source(object.getString("value"), object.getString("title"), object.optBoolean("channel"), object.optBoolean("enabled", true)));
+        String type = object.optString("type", object.optBoolean("channel") ? TELEGRAM : RSS);
+        if (!TELEGRAM.equals(type) && !RSS.equals(type) && !isSocial(type)) { continue; }
+        String value = object.getString("value");
+        if (isSocial(type)) {
+          value = username(type, value);
+          if (value == null) { continue; }
+        }
+        Source source = new Source(value, object.getString("title"), type, object.optBoolean("enabled", true));
+        boolean duplicate = false;
+        for (Source previous : sources) { if (previous.key().equals(source.key())) { duplicate = true; break; } }
+        if (!duplicate) { sources.add(source); }
+        } catch (Exception ignored) { /* One invalid record must not hide the remaining sources. */ }
       }
     } catch (Exception ignored) {
       // A damaged preference must not prevent opening the source editor.
@@ -53,6 +75,7 @@ public final class NewsSources {
         object.put("value", source.value);
         object.put("title", source.title);
         object.put("channel", source.channel);
+        object.put("type", source.type);
         object.put("enabled", source.enabled);
         array.put(object);
       }
@@ -63,6 +86,11 @@ public final class NewsSources {
   }
 
   public static boolean add (long account, Source source) {
+    if (source.social()) {
+      String user = username(source.type, source.value);
+      if (user == null) { return false; }
+      source = new Source(user, source.title, source.type, source.enabled);
+    }
     List<Source> sources = get(account);
     for (Source existing : sources) {
       if (existing.key().equals(source.key())) {
@@ -75,6 +103,20 @@ public final class NewsSources {
     sources.add(source);
     save(account, sources);
     return true;
+  }
+
+  public static boolean isSocial (String type) { return X.equals(type) || FACEBOOK.equals(type) || INSTAGRAM.equals(type); }
+
+  public static String platform (String type) {
+    return X.equals(type) ? "X" : FACEBOOK.equals(type) ? "Facebook" : INSTAGRAM.equals(type) ? "Instagram" : TELEGRAM.equals(type) ? "Telegram" : "RSS";
+  }
+
+  public static String username (String type, String input) {
+    if (!isSocial(type) || input == null) { return null; }
+    String value = input.trim();
+    if (value.startsWith("@")) { value = value.substring(1); }
+    String pattern = X.equals(type) ? "[A-Za-z0-9_]{1,15}" : INSTAGRAM.equals(type) ? "[A-Za-z0-9_](?:[A-Za-z0-9_.]{0,28}[A-Za-z0-9_])?" : "[A-Za-z0-9][A-Za-z0-9.]{0,49}";
+    return value.matches(pattern) && !value.contains("..") ? value.toLowerCase(java.util.Locale.US) : null;
   }
 
   public static String feedUrl (String input) {
