@@ -1,6 +1,7 @@
 # Telegram X - Estado y continuación
 
 ## Estado actual
+- Lote local beta.418: barra inferior de estilo Telegram con accesos configurables y Noticias con canales/RSS/Atom propios; producto `fabc9b380f100890dd99d107fbf2df7cfcb0df07`, sin push/tag/release. Cinco variantes Java y APK x86_64 compilados; 84 checks Android y 13.312 aserciones de política. Ver `docs/BOTTOM_NAVIGATION.md` y §168 del handoff externo.
 - Rama: feature/official-flows
 - Commit de producto de beta.417: `2aa95e5febe2f9e052f6f450860d18624d93178e` (2026-12-03 UTC), **cerrado sólo en local** —sin tag `beta.417` y sin release— por orden expresa del dueño. Que sigue sin publicar se mide con `git tag -l "beta.41*"` y `gh release list --repo webr0m/Telegram-X`, no se cita de aquí.
 - Commit de producto de beta.416: `85faa559b3f55e8063418c5e1865e332edb81904` (2026-12-03 UTC), con su tag anotado `7204c4cc706cbbe628b4f8a3cffe89b5913626e6` y su release en <https://github.com/webr0m/Telegram-X/releases/tag/beta.416>. Lo que de esto cambia con el tiempo (adelanto de rama, qué release es la última) se mide, no se cita: `git rev-list --count origin/feature/official-flows..HEAD` y `gh release list --repo webr0m/Telegram-X --limit 3`.
