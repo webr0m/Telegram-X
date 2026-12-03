@@ -1763,6 +1763,7 @@ public class RecordAudioVideoController implements
           targetController.getInputSuggestedPostInfo(replyInfo),
           targetController.obtainSilentMode()
         );
+        targetController.applyPendingMessageEffect(sendOptions);
         if (newVideoNote.videoNote.thumbnail == null && helperFile != null) {
           tdlib.client().send(new TdApi.DownloadFile(helperFile.id, TdlibFilesManager.PRIORITY_FILE_GENERATION, 0, 0, true), result -> {
             tdlib.sendMessage(chatId, topicId, replyTo, sendOptions, result.getConstructor() == TdApi.File.CONSTRUCTOR ? tdlib.filegen().createThumbnail(videoNote, isSecretChat, (TdApi.File) result) : newVideoNote, null);
@@ -1788,6 +1789,7 @@ public class RecordAudioVideoController implements
           targetController.getInputSuggestedPostInfo(replyInfo),
           targetController.obtainSilentMode()
         );
+        targetController.applyPendingMessageEffect(sendOptions);
         tdlib.sendMessage(chatId, topicId, replyTo, sendOptions, voiceNote, null);
       });
     }

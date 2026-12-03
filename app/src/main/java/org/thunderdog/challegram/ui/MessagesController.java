@@ -3901,6 +3901,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
           getInputSuggestedPostInfo(replyInfo),
           obtainSilentMode()
         );
+        applyPendingMessageEffect(sendOptions);
         tdlib.sendMessage(chat.id, topicId, null, sendOptions, new TdApi.InputMessageGame(start.getUserId(), start.getArgument()));
       } else if (start.useDeepLinking()) {
         if (!ChatId.isUserChat(chat.id) || start.ignoreExplicitUserInteraction()) {
@@ -5298,7 +5299,8 @@ public class MessagesController extends ViewController<MessagesController.Argume
 
   /// The pending id travels with this composer, so it is re-checked at the last step: the effect could have left the
   /// catalogue, and the target chat could be one TDLib rejects effects for.
-  private void applyPendingMessageEffect (@Nullable TdApi.MessageSendOptions sendOptions) {
+  /// Every send started for this composer comes through here, including the ones another screen starts while holding it.
+  public void applyPendingMessageEffect (@Nullable TdApi.MessageSendOptions sendOptions) {
     if (sendOptions == null || pendingMessageEffectId == 0) {
       return;
     }
@@ -12324,6 +12326,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
         );
 
         TdApi.InputMessageContact inputMessageContact = new TdApi.InputMessageContact(new TdApi.Contact(user.phoneNumber, user.firstName, user.lastName, null, user.id));
+        applyPendingMessageEffect(sendOptions);
         tdlib.sendMessage(chat.id, topicId, replyTo, sendOptions, inputMessageContact, null);
       });
     }
@@ -12347,6 +12350,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
           );
 
           TdApi.InputMessageContact inputMessageContact = new TdApi.InputMessageContact(new TdApi.Contact(user.phoneNumber, user.firstName, user.lastName, null, user.id));
+          applyPendingMessageEffect(sendOptions);
           tdlib.sendMessage(chat.id, topicId, replyTo, sendOptions, inputMessageContact, null);
         });
       }
@@ -12364,6 +12368,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
           getInputSuggestedPostInfo(replyInfo),
           obtainSilentMode()
         );
+        applyPendingMessageEffect(sendOptions);
         tdlib.sendMessage(chat.id, topicId, replyTo, sendOptions, content, after);
       });
     }
@@ -12399,6 +12404,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
           getInputSuggestedPostInfo(replyInfo),
           obtainSilentMode()
         );
+        applyPendingMessageEffect(sendOptions);
         tdlib.sendMessage(chat.id, topicId, replyTo, sendOptions, TD.toInputMessageContent(audio), null);
       });
     }
@@ -12660,6 +12666,7 @@ public class MessagesController extends ViewController<MessagesController.Argume
 
             TdApi.InputMessageAudio inputMessageAudio = new TdApi.InputMessageAudio(new TdApi.InputAudio(TD.createInputFile(audioPath), null, file.getDuration(), file.getTitle(), file.getPerformer()), null);
 
+            applyPendingMessageEffect(sendOptions);
             tdlib.sendMessage(chatId, topicId, replyTo, sendOptions, inputMessageAudio);
           });
         }
