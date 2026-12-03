@@ -1,0 +1,5 @@
+INSTRUMENTATION_RESULT: stream=PASS calls JNI versions agree with flavor availability
+PASS calls protocol created without starting a call
+TOTAL 2 checks API 16
+
+INSTRUMENTATION_CODE: -1

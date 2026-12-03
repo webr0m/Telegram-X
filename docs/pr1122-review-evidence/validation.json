@@ -1,0 +1,169 @@
+{
+  "base": "7a93ec6ea16da14a215ba6399bf3109730a946c2",
+  "platforms": {
+    "16": {
+      "checks": 1629,
+      "combinations": 80,
+      "renderer_rebuilds": 900,
+      "menu_cycles": 30,
+      "soak_heap_deltas": [
+        -122936,
+        211472,
+        214728
+      ],
+      "calls_jni_checks": 2,
+      "live_https_rss_checks": 1
+    },
+    "28": {
+      "checks": 1628,
+      "combinations": 80,
+      "renderer_rebuilds": 900,
+      "menu_cycles": 30,
+      "soak_heap_deltas": [
+        12784,
+        9040,
+        9040
+      ],
+      "calls_jni_checks": 2,
+      "live_https_rss_checks": 1
+    },
+    "36": {
+      "checks": 1628,
+      "combinations": 80,
+      "renderer_rebuilds": 900,
+      "menu_cycles": 30,
+      "soak_heap_deltas": [
+        679936,
+        667648,
+        524288
+      ],
+      "calls_jni_checks": 2,
+      "live_https_rss_checks": 1
+    }
+  },
+  "working_tree_build": true,
+  "functional_checks": 85,
+  "root_transitions": 135,
+  "model_assertions": 11901,
+  "draw_benchmark": {
+    "draws": 2000,
+    "before_allocations": 14000,
+    "after_allocations": 0,
+    "note": "Production onDraw microbenchmark on API 36; no CPU/frame-rate improvement claimed."
+  },
+  "apks": {
+    "feature.apk": {
+      "sha256": "0f56cae25534ee26dbc2ec6ec1548b92437ece25bc79ed182e4f351a085a3c1d",
+      "bytes": 132245684,
+      "packaged_libraries": {
+        "lib/x86_64/libc++_shared.so": "39faf2d59346e65a18980f207794fab2f1faff8a8de3f087b8319a181fa16fbd",
+        "lib/x86_64/libcryptox.so": "f8c8529fe90c18ef11476684b2a27fb56b8b3debac2df43c690677990edb323c",
+        "lib/x86_64/libdatastore_shared_counter.so": "fb6c9208988c49ae94943bc3236fa763ba584722e044fa4ea9a12d2941027105",
+        "lib/x86_64/libimage_processing_util_jni.so": "f18edb20ac15725f47ce2b05862a114de663491e8a5928acfdcb88cf0208c475",
+        "lib/x86_64/liblanguage_id_l2c_jni.so": "9adbd94888cb7c47e6b0b94a2145199cbe3b9e4eea48eafc9af47a6c3d0f4d4a",
+        "lib/x86_64/libleveldbjni.so": "67c166fdf3361d944fca781462b87f61b681aa2bd122ab7f491d972c5069adac",
+        "lib/x86_64/libsslx.so": "518b1fb4d3b651dc1f5642f07403d8f90597be10227b9bee1032de3d15845710",
+        "lib/x86_64/libsurface_util_jni.so": "02b6bc772a5e7d71fe6c885e48832215d630e29378891aff3623ea296084b2f1",
+        "lib/x86_64/libtdjni.so": "b0603b590bbff224c16aeb7dc47ad04fa978e3e0d7400b5c74b7f2d5445c1e72",
+        "lib/x86_64/libtgxjni.so": "2341f4a34d162d92c32a026373e0de36c04dd8af851198b8dca3e2b7181f0555",
+        "lib/x86_64/libtgcallsjni.so": "557588457b77cd60a62b0c8b0a422bfc23f75a8462f43e93afe05a3858ad1e91"
+      }
+    },
+    "legacy.apk": {
+      "sha256": "9c80a714a8b912ee0fb28e2bfe1eef9c804abc6a3af65d0695b98b3cac390d66",
+      "bytes": 57048180,
+      "packaged_libraries": {
+        "lib/x86/libc++_shared.so": "fbfe23542e029fdf2036b6abb80ac29205609f6bda946aeef9267f5b9dcfd43f",
+        "lib/x86/libcryptox.so": "c2943328cbf4ff46b6253937dc71ba66910f50697882fb705c23f6cd6420578f",
+        "lib/x86/libimage_processing_util_jni.so": "f5bdd537631cce21ad038a6737775540a7aef1f5a3d1fdc26c469f6c1ae73010",
+        "lib/x86/liblanguage_id_jni.so": "0d8baaa49b32ca171aed9876d68931a3236c2b27a2abf62c7858ab5e2aaa6797",
+        "lib/x86/libleveldbjni.so": "8e3567ce815984a3fd384dddcf5c381da9d0569b331a3f4537effac93351a6e7",
+        "lib/x86/libsslx.so": "56be498b53c57d50292335450adc838ed3b1257a49c402d177a9866c29820de0",
+        "lib/x86/libsurface_util_jni.so": "6b5d033063bc125d99706f14f0ded08b3f0058f53f5a3d17d134e7d2ea75db11",
+        "lib/x86/libtdjni.so": "7d7b0c60ba462a835b677f544d0b00961bf2560db82b65c13b53671aed1b6f61",
+        "lib/x86/libtgxjni.so": "efd2d8cdc58f656ca35b1e11c5cf693fc62f8bc2e19005b183776d6e0a6c29b3"
+      }
+    },
+    "nop.apk": {
+      "sha256": "f9dac3fa46eb51269797ff17c03cdc4ad0347132bdd4e8b365c96841b52b9323",
+      "bytes": 90080031,
+      "packaged_libraries": {
+        "lib/x86_64/libc++_shared.so": "39faf2d59346e65a18980f207794fab2f1faff8a8de3f087b8319a181fa16fbd",
+        "lib/x86_64/libcryptox.so": "e344a4346354c00e4f3abe5cc3e2694f05b4d2fef107660238c315525dfb14d0",
+        "lib/x86_64/libdatastore_shared_counter.so": "fb6c9208988c49ae94943bc3236fa763ba584722e044fa4ea9a12d2941027105",
+        "lib/x86_64/libimage_processing_util_jni.so": "f18edb20ac15725f47ce2b05862a114de663491e8a5928acfdcb88cf0208c475",
+        "lib/x86_64/liblanguage_id_l2c_jni.so": "9adbd94888cb7c47e6b0b94a2145199cbe3b9e4eea48eafc9af47a6c3d0f4d4a",
+        "lib/x86_64/libleveldbjni.so": "f6927f20b759e9cb5dbfc989dd8f4513302c8968403a409fef167f45b5c3ffd2",
+        "lib/x86_64/libsslx.so": "df8c5632de732dfa442564c164678cce5cacb019124053e3c01ddb4e5ff43c2d",
+        "lib/x86_64/libsurface_util_jni.so": "02b6bc772a5e7d71fe6c885e48832215d630e29378891aff3623ea296084b2f1",
+        "lib/x86_64/libtdjni.so": "339d1da16e1d359d58001ff5aeb9ebc679f1a5ced153c961f0d7624318009693",
+        "lib/x86_64/libtgcallsjni.so": "08b3effa2515627103ea11839e7864c4aac1ee391922c7ad40a445c4d5e1123f",
+        "lib/x86_64/libtgxjni.so": "f347228a3c4eafa5fabc8d677f04141ba4bbd5d9623393b88553688db93116e0"
+      }
+    }
+  },
+  "dependencies": {
+    "matching_pins": 33,
+    "compiled_sources_modified": false,
+    "checkout_notes": [
+      {
+        "module": "app/jni/tgvoip/third_party/webrtc_deps/third_party",
+        "kind": "Windows long-path checkout omissions in unused test assets",
+        "count": 35
+      },
+      {
+        "module": "app/thirdparty/androidx-media/lollipop",
+        "kind": "Windows long-path checkout omissions in unused test assets",
+        "count": 1
+      },
+      {
+        "module": "tdlib",
+        "kind": "Windows symlink materialization",
+        "count": 2
+      }
+    ]
+  },
+  "source_sha256": {
+    "docs/BOTTOM_NAVIGATION.md": "743a253ef29b6e604f8553dee376709558b3ddd80d97d167c4f267a04889eaff",
+    "app/src/main/res/raw/tgx_nav_chats.json": "cb4ba3c6fe373f8d024e8c878185c5b86658aba6ff120bd7c44108f98205c714",
+    "app/src/main/res/raw/tgx_nav_contacts.json": "64ed05c0837619519f9fff43df0791fae84d4e1d930b42111f395bd1ef4ad140",
+    "app/src/main/res/raw/tgx_nav_news.json": "61009ad1da19ba9a7ec638b3514f9eae406bb68be0218d3a202420e301c15d23",
+    "app/src/main/res/raw/tgx_nav_settings.json": "c232c88b5b9a8cb9be9d71d5555ddbc0cf7b2aa83968db4f233225779595e692",
+    "app/src/main/res/values/bottom_navigation_ids.xml": "50b7d7c848a108865d3827c228c190a70c86ac279bb1f2b72b09778c91b7b55d",
+    "app/src/main/res/values/bottom_navigation_strings.xml": "663bbe90d278bad5286819164a48d849d6926c5fdb5a28c04fbca062089250fe",
+    "app/src/main/res/values-es/bottom_navigation_strings.xml": "dcae7d3efea6b7aafc47454a4f054934aaa8fd5dda2c1add11543f196d920fb2",
+    "app/src/main/java/org/thunderdog/challegram/data/NewsRssReader.java": "57f55c78a522ff43ebe579c5a2fe4528c053f4e2e2e2bbbb282e5f00e1830a9b",
+    "app/src/main/java/org/thunderdog/challegram/navigation/HomeNavigationBar.java": "441260e2c2cb22620b59990633d2e21a1a26241334b89d710e226681c5c527b6",
+    "app/src/main/java/org/thunderdog/challegram/navigation/NavigationController.java": "3cb68319eb199c8c374346e15025f69a7bda044f8fa16de9b950726c25726bb4",
+    "app/src/main/java/org/thunderdog/challegram/navigation/OfficialNavigationIcons.java": "fefa6ab756baa765007bd24a37365d21cbe9a90ae755373fa845ada463a4d769",
+    "app/src/main/java/org/thunderdog/challegram/ui/NewsController.java": "cdb3074cf933187d3498fbbed8a4d7ccd97a49438dcbecc3eefa8b368850dcb5",
+    "app/src/main/java/org/thunderdog/challegram/ui/SettingsBottomNavigationController.java": "58e5be2d93cc8b88112356476cbc597f79644eb45ad973bd556690a9a05a678f",
+    "app/src/main/java/org/thunderdog/challegram/ui/SettingsNewsSourcesController.java": "28cf1169a5a9ae2f4a495c68d2f8ff44ba5f296eca715721f6931628a387e456",
+    "app/src/main/java/org/thunderdog/challegram/ui/SettingsThemeController.java": "e27f0c326b886c9f77cdc5f5ccb8ce7304bdf8f66e3f51e883574946ff6789e1",
+    "app/src/main/java/org/thunderdog/challegram/unsorted/BottomNavigationConfig.java": "0ee48abdae56e3ff6065795c9655a96be21b9838248a944eddc50fe50051ba55",
+    "app/src/main/java/org/thunderdog/challegram/unsorted/BottomNavigationPreferences.java": "5ce83664e1fe51a96a35198b5c9f82b8b28550ec137f12e14c2ce8b2dba2d842",
+    "app/src/main/java/org/thunderdog/challegram/unsorted/NewsSources.java": "e4b204eb6ad4edd160dbfe705989cb7241a3438d11a1fe9c3b691b6529adf48b"
+  },
+  "evidence_sha256": {
+    "after.png": "f2ae2a7f95847f1dfd0a6398cd2ccce47eda5d95151fefcf6f20e858937e2830",
+    "navigation-settings.png": "5611af141b71e1e3b6a109f5e89676e1b57bd76bfbebb69c51d3226290d1c438",
+    "news-sources.png": "b3725be35114848400fc0bbee0d27d8c6f6dd449e0616b5249bce5dc1f404e09",
+    "menu.mp4": "ba8414ec032e65ea82de743595a7f123cfeabc4be5c5483523bcefdafa790a42"
+  },
+  "head": "f6542f921806293e719771bf39723edeb771970b",
+  "new_api_lint": {
+    "errors": 0,
+    "warnings": 2,
+    "scope": "eleven PR Java files, minSdk 16, original compiled dependency models",
+    "warning_type": "pre-existing UnknownIssueId for UseCompatLoadingForDrawables"
+  },
+  "java_flavors": [
+    "legacy",
+    "lollipop",
+    "marshmallow",
+    "nop",
+    "qrs",
+    "latest"
+  ],
+  "unit_task": "NO-SOURCE"
+}

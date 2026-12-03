@@ -1,0 +1,1638 @@
+INSTRUMENTATION_RESULT: stream=PASS RSS item parsed
+PASS CDATA and entities decoded
+PASS RSS HTML converted to text
+PASS relative article URL and fragment preserved
+PASS RSS publication date parsed
+PASS namespaced Atom parsed
+PASS Atom alternate URL resolved
+PASS RFC822 and ISO8601 timezone normalization
+PASS valid empty feed accepted
+PASS non-web article URLs rejected
+PASS invalid or DTD XML rejected
+PASS invalid or DTD XML rejected
+PASS invalid or DTD XML rejected
+PASS oversized feed rejected
+PASS encoded feed path and query retained
+PASS invalid source URL rejected
+PASS invalid source URL rejected
+PASS invalid source URL rejected
+PASS invalid source URL rejected
+PASS media metadata does not erase summary
+PARSER_OK
+PASS custom source saved
+PASS duplicate source rejected
+PASS custom source persisted
+PASS source settings isolated by account
+PASS following feed configurable
+PASS API 16 rounded clipping uses software layer
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+PASS matrix tab count
+PASS matrix LTR/RTL reading order
+PASS physical LTR/RTL placement without double mirroring
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS 48dp minimum touch target
+PASS focusable labeled actionable tab
+PASS accessibility button role
+PASS accessible selected state
+PASS production matrix draw
+MATRIX 80 combinations: 2 themes, 2 directions, glass/solid, 2..6 tabs, 320/600dp
+BENCH draws=2000 thread_allocations=0 nanos=606717900 counter_before=0 counter_after=0
+SOAK 300 rebuilds + 10 menu cycles after looper drain heap_before=10707744 heap_after=10584808 delta=-122936
+PASS bounded retained heap after renderer/menu soak and looper drain
+SOAK 300 rebuilds + 10 menu cycles after looper drain heap_before=10645680 heap_after=10857152 delta=211472
+PASS bounded retained heap after renderer/menu soak and looper drain
+SOAK 300 rebuilds + 10 menu cycles after looper drain heap_before=10558832 heap_after=10773560 delta=214728
+PASS bounded retained heap after renderer/menu soak and looper drain
+TOTAL 1629 checks API 16
+
+INSTRUMENTATION_CODE: -1

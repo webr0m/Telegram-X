@@ -1,0 +1,365 @@
+INSTRUMENTATION_RESULT: stream=PASS stress main available
+PASS stress navigation ready
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS stress stack stays bounded
+PASS tab 1 actionable
+PASS opened MainController
+PASS stress main identity and stack retained
+STRESS 135 root transitions over 45 rounds
+
+INSTRUMENTATION_CODE: -1

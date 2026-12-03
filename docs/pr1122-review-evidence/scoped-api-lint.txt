@@ -1,0 +1,12 @@
+D:\Descargas\tgx-pr-folder-color\app\build.gradle.kts:421: Warning: Unknown issue id "UseCompatLoadingForDrawables" [UnknownIssueId]
+      "UseCompatLoadingForDrawables",
+       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+D:\Descargas\tgx-pr-folder-color\app\build.gradle.kts:421: Warning: Unknown issue id "UseCompatLoadingForDrawables" [UnknownIssueId]
+      "UseCompatLoadingForDrawables",
+       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnknownIssueId":
+   Lint will report this issue if it is configured with an issue id it does
+   not recognize in for example Gradle files or lint.xml configuration files.
+
+0 errors, 2 warnings

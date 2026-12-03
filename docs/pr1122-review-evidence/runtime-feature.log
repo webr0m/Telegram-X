@@ -1,0 +1,89 @@
+INSTRUMENTATION_RESULT: stream=PASS RSS item parsed
+PASS CDATA and entities decoded
+PASS RSS HTML converted to text
+PASS relative article URL and fragment preserved
+PASS RSS publication date parsed
+PASS namespaced Atom parsed
+PASS Atom alternate URL resolved
+PASS RFC822 and ISO8601 timezone normalization
+PASS valid empty feed accepted
+PASS non-web article URLs rejected
+PASS invalid or DTD XML rejected
+PASS invalid or DTD XML rejected
+PASS invalid or DTD XML rejected
+PASS oversized feed rejected
+PASS encoded feed path and query retained
+PASS invalid source URL rejected
+PASS invalid source URL rejected
+PASS invalid source URL rejected
+PASS invalid source URL rejected
+PASS media metadata does not erase summary
+PARSER_OK
+PASS custom source saved
+PASS duplicate source rejected
+PASS custom source persisted
+PASS source settings isolated by account
+PASS following feed configurable
+PASS authorized main screen available
+PASS unset bottom navigation preference defaults to disabled
+PASS bottom bar visible
+PASS five configured tabs shown
+PASS theme refresh preserves tab views and avatar receivers
+PASS tab 2 actionable
+PASS opened PeopleController
+PASS tab 3 actionable
+PASS opened SettingsController
+PASS switching tabs does not grow back stack
+PASS tab 4 actionable
+PASS opened ProfileController
+PASS tab 10 actionable
+PASS opened NewsController
+PASS channel feed finishes loading
+PASS followed-channel history requests succeed
+PASS news source settings entry works
+PASS news source editor opened
+PASS bar hidden on nested settings
+PASS return from sources retains news screen
+PASS open source editor from news
+PASS source editor ready
+PASS return to custom feed
+PASS configured RSS load completed
+PASS configured RSS source has no errors
+PASS configured feed displays articles in news
+PASS RSS article rendered in shared timeline
+PASS open source editor from news
+PASS source editor ready
+PASS return after disabling source
+PASS disabled source removed from timeline
+PASS open source editor from news
+PASS source editor ready
+PASS return after excluding followed channel
+PASS followed channel exclusion loaded
+PASS explicitly disabled channel stays excluded from followed feed
+PASS tab 1 actionable
+PASS opened MainController
+PASS original main controller retained
+PASS long-press menu opened
+PASS menu uses blurred translucent backdrop
+PASS six custom destinations shown
+PASS tab 5 actionable
+PASS opened CallListController
+PASS tab 7 actionable
+PASS opened ChatsController
+PASS tab 6 actionable
+PASS opened MessagesController
+PASS tab 1 actionable
+PASS opened MainController
+PASS navigation settings opened
+PASS settings switch actionable
+PASS settings switch persisted disabled state
+PASS settings switch can re-enable bar
+PASS return after editing navigation
+PASS bar can be disabled
+PASS bar can be re-enabled
+PASS keyboard hides bar
+PASS bar returns after keyboard closes
+PASS live HTTPS RSS feed fetched and parsed
+TOTAL 85 checks
+
+INSTRUMENTATION_CODE: -1

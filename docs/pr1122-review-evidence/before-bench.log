@@ -1,0 +1,4 @@
+INSTRUMENTATION_RESULT: stream=BENCH draws=2000 thread_allocations=14000 nanos=2328860200 counter_before=0 counter_after=14000
+TOTAL 0 checks API 36
+
+INSTRUMENTATION_CODE: -1
