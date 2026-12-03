@@ -1684,6 +1684,8 @@ public class InputView extends NoClipEditText implements InlineSearchContext.Cal
                     // endregion
                     silent
                   );
+                  // The keyboard commits this content itself, so it never reaches MessagesController.send*.
+                  sendController.applyPendingMessageEffect(finalSendOptions);
                   // region @MadeByLLM("gpt-6-astra", id = "forum-topics", ref = "PR #1095")
                   tdlib.sendMessage(chatId, sendContext.outgoingTopic, replyTo,
                   // endregion
@@ -1700,6 +1702,7 @@ public class InputView extends NoClipEditText implements InlineSearchContext.Cal
                 // endregion
                 silent
               );
+              sendController.applyPendingMessageEffect(sendOptions);
               // region @MadeByLLM("gpt-6-astra", id = "forum-topics", ref = "PR #1095")
               tdlib.sendMessage(chatId, sendContext.outgoingTopic, replyTo, sendOptions, content);
               // endregion
